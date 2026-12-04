@@ -10,6 +10,7 @@ export default function CrosshairCollectionSection({
   locale,
   route,
   displayedCrosshairs,
+  openCodes,
   visibleCrosshairs,
   selected,
   copiedId,
@@ -88,7 +89,7 @@ export default function CrosshairCollectionSection({
         <>
           <div className="crosshair-grid">
             {displayedCrosshairs.map((item) => (
-              <CrosshairCard showCode={isHome || route.collectionKey === 'funny'} key={item.id} crosshair={item} href={routePath(locale, { type: 'crosshair', crosshairId: item.id })} selected={route.type !== 'catalog' && route.type !== 'collection' && selected.id === item.id} copied={copiedId === item.id} onSelect={onSelect} onCopy={onCopy} t={t} />
+              <CrosshairCard codeOpen={openCodes?.has(item.id)} showCode={isHome || route.collectionKey === 'funny'} key={item.id} crosshair={item} href={routePath(locale, { type: 'crosshair', crosshairId: item.id })} selected={route.type !== 'catalog' && route.type !== 'collection' && selected.id === item.id} copied={copiedId === item.id} onSelect={onSelect} onCopy={onCopy} t={t} />
             ))}
           </div>
           {route.type === 'catalog' && displayedCrosshairs.length < visibleCrosshairs.length && (

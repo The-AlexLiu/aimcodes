@@ -3,6 +3,7 @@ import { agentsCopy } from '../seo/agentsContent.js'
 import { useEffect, useRef, useState } from 'react'
 import { BrandMark, BrandWordmark } from './BrandLogo.jsx'
 import Icon from './Icon.jsx'
+import EntryLanguageMenu from './EntryLanguageMenu.jsx'
 import { routePath } from '../seo/routes.js'
 import { seoCopy } from '../seo/content.js'
 import { playbookLabel } from '../seo/playbookLabels.js'
@@ -14,6 +15,7 @@ export default function SiteHeader({
   currentLanguage,
   onLanguageChange,
   onFinderOpen,
+  entryLanguageOpen,
   t,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -87,14 +89,14 @@ export default function SiteHeader({
           </button>
         </nav>
 
-        <label className="language-selector" title={t('language.label')}>
+        {entryLanguageOpen ? <EntryLanguageMenu locale={locale} route={route} t={t} onLanguageChange={onLanguageChange} open /> : <label className="language-selector" title={t('language.label')}>
           <Icon name="globe" size={17} />
           <span className="language-value"><b>{currentLanguage.short}</b><em>{currentLanguage.label}</em></span>
           <Icon name="chevronDown" size={14} />
           <select value={locale} onChange={(event) => onLanguageChange(event.target.value)} aria-label={t('language.label')}>
             {languages.map((item) => <option value={item.code} key={item.code}>{item.label}</option>)}
           </select>
-        </label>
+        </label>}
 
         <button
           ref={mobileMenuButtonRef}
