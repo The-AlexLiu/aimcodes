@@ -1,7 +1,7 @@
 import CrosshairCanvas from './CrosshairCanvas.jsx'
 import Icon from './Icon.jsx'
 
-export default function CrosshairCard({ crosshair, href, selected, copied, onSelect, onCopy, showCode = false, shapeLabel, displayName, t }) {
+export default function CrosshairCard({ crosshair, href, selected, copied, onSelect, onCopy, showCode = false, codeOpen, shapeLabel, displayName, t }) {
   const accessibleName = displayName || crosshair.name
   const copyButton = (
     <button
@@ -43,8 +43,8 @@ export default function CrosshairCard({ crosshair, href, selected, copied, onSel
         {!shapeLabel && !crosshair.isPro && crosshair.isCute && <span className={`pro-label cute-label ${crosshair.category === 'fun' ? 'is-fun' : ''}`}>{t(`badges.${crosshair.category === 'fun' ? 'fun' : 'cute'}`)}</span>}
       </a>
       {shapeLabel && copyButton}
-      {showCode && (
-        <details className="card-code">
+      {(showCode || codeOpen) && (
+        <details className="card-code" data-entry-code={crosshair.id} open={codeOpen || undefined}>
           <summary>{t('modal.code')}</summary>
           <code>{crosshair.code}</code>
         </details>

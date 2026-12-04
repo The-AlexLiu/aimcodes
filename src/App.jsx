@@ -35,7 +35,7 @@ const AgentsCollectionPage = lazy(() => import('./components/AgentsCollectionPag
 const HomeResourceDirectory = lazy(() => import('./components/HomeResourceDirectory.jsx'))
 const ImportGuide = lazy(() => import('./components/ImportGuide.jsx'))
 const SeoArticlePage = lazy(() => import('./components/SeoArticlePage.jsx'))
-const SeoCollectionIntro = lazy(() => import('./components/SeoCollectionIntro.jsx'))
+const LazyCollectionIntro = lazy(() => import('./components/SeoCollectionIntro.jsx'))
 const SeoCollectionDetails = lazy(() => import('./components/SeoCollectionDetails.jsx'))
 const PublisherValueSection = lazy(() => import('./components/PublisherValueSection.jsx'))
 const TrustPage = lazy(() => import('./components/TrustPage.jsx'))
@@ -94,7 +94,7 @@ function RouteLoading({ label }) {
   )
 }
 
-export default function App() {
+export default function App({ CollectionIntro = LazyCollectionIntro, entryState }) {
   const initialParams = useMemo(() => new URLSearchParams(window.location.search), [])
   const route = useMemo(() => parseSeoRoute(window.location.pathname), [])
   const catalogSession = useMemo(() => route.type === 'catalog' ? readCatalogSession() : {}, [route.type])
@@ -465,6 +465,7 @@ export default function App() {
         languages={languages}
         currentLanguage={currentLanguage}
         onLanguageChange={changeLanguage}
+        entryLanguageOpen={entryState?.languageOpen}
         onFinderOpen={() => trackEvent('finder_open', { interaction_source: 'navigation' })}
         t={t}
       />
@@ -498,7 +499,7 @@ export default function App() {
         ) : (
           <>
         {(route.type === 'home' || route.type === 'catalog') && <SeoPageIntro locale={language} type={route.type} t={t} />}
-        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><SeoCollectionIntro count={displayedCrosshairs.length} onSelect={selectCrosshair} locale={language} collectionKey={route.collectionKey} crosshairs={allSourceCrosshairs} copiedId={copiedId} onCopy={copyCrosshair} t={t} /></Suspense>}
+        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><CollectionIntro entryState={entryState} count={displayedCrosshairs.length} onSelect={selectCrosshair} locale={language} collectionKey={route.collectionKey} crosshairs={allSourceCrosshairs} copiedId={copiedId} onCopy={copyCrosshair} t={t} /></Suspense>}
 
         {route.type === 'catalog' && (
           <CatalogSearch
@@ -560,6 +561,7 @@ export default function App() {
             locale={language}
             route={route}
             displayedCrosshairs={displayedCrosshairs}
+            openCodes={entryState?.codes}
             visibleCrosshairs={visibleCrosshairs}
             selected={selected}
             copiedId={copiedId}
@@ -579,7 +581,7 @@ export default function App() {
           />
         )}
         {route.type === 'catalog' && <CatalogHelp locale={language} t={t} />}
-        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><SeoCollectionDetails locale={language} collectionKey={route.collectionKey} /></Suspense>}
+        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><SeoCollectionDetails focusedQuestion={entryState?.focusedQuestion} openQuestions={entryState?.summaries} locale={language} collectionKey={route.collectionKey} /></Suspense>}
         {route.type === 'home' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><HomeResourceDirectory locale={language} /></Suspense>}
         {(route.type === 'home' || route.type === 'catalog') && <Suspense fallback={null}><PublisherValueSection locale={language} type={route.type} /></Suspense>}
           </>

@@ -41,11 +41,22 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
         'rel="icon" href="https://aimcodes.com/favicon-v2.png"',
         'rel="icon" href="https://aimcodes.com/favicon-192x192.png"',
         'rel="manifest" href="/site.webmanifest"',
-        '.seo-static-shell{visibility:hidden;animation:aimcodes-show-static-fallback 0s 6s forwards;',
-        '<noscript><style>.seo-static-shell{visibility:visible;animation:none}</style></noscript>',
         `<meta name="robots" content="${indexed ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"`,
       ]
       for (const value of expected) if (!html.includes(value)) errors.push(`${path}: missing ${value}`)
+      const head = html.slice(0, html.indexOf('</head>'))
+      const heroPreloads = [...head.matchAll(/<link\b[^>]*\brel="preload"[^>]*>/gi)]
+        .map(([tag]) => tag).filter((tag) => /\bas="image"/.test(tag))
+      if (route.type === 'collection') {
+        const hero = route.collectionKey === 'funny' ? '/images/home/funny-crosshair-lab-v1.webp' : '/images/hero/aimcodes-training-range-v2.webp'
+        if (heroPreloads.length !== 1 || !heroPreloads[0].includes(`href="${hero}"`) || !heroPreloads[0].includes('fetchpriority="high"')) {
+          errors.push(`${path}: expected one high-priority preload for ${hero}`)
+        }
+        if (!html.includes('data-collection-entry') || html.includes('<main class="seo-static-shell">')) errors.push(`${path}: missing immediately visible collection entry`)
+      } else {
+        if (heroPreloads.some((tag) => /aimcodes-training-range-v2\.webp|funny-crosshair-lab-v1\.webp/.test(tag))) errors.push(`${path}: unexpected collection hero preload`)
+        if (!html.includes('<noscript><style>.seo-static-shell{visibility:visible;animation:none}</style></noscript>')) errors.push(`${path}: missing no-script fallback`)
+      }
       if (indexed && !html.includes('hreflang="x-default"')) errors.push(`${path}: missing hreflang="x-default"`)
       if (!indexed && html.includes('hreflang="x-default"')) errors.push(`${path}: noindex page must not declare x-default`)
     } catch (error) {

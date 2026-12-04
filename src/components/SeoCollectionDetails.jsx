@@ -5,7 +5,7 @@ import { seoToolCopy } from '../seo/toolContent.js'
 import { DISCOVERABLE_COLLECTION_KEYS, routePath } from '../seo/routes.js'
 import { reviewCopy } from '../seo/octoberReviewContent.js'
 
-export default function SeoCollectionDetails({ locale, collectionKey }) {
+export default function SeoCollectionDetails({ locale, collectionKey, openQuestions, focusedQuestion }) {
   const content = collectionCopy(locale, collectionKey)
   const discoverableCollectionSet = new Set(DISCOVERABLE_COLLECTION_KEYS)
   const relatedCollections = (content.relatedCollectionKeys || [])
@@ -56,8 +56,11 @@ export default function SeoCollectionDetails({ locale, collectionKey }) {
       <div className="seo-faq">
         <h2>{faqLabel}</h2>
         {content.faq.map(([question, answer]) => (
-          <details key={question}>
-            <summary>{question}</summary>
+          <details key={question} open={openQuestions?.has(question) || undefined}>
+            <summary ref={focusedQuestion === question ? (node) => {
+              // The FAQ can load after the app has temporarily returned focus to main.
+              if (node && document.activeElement?.id === 'top') node.focus({ preventScroll: true })
+            } : undefined}>{question}</summary>
             <p>{answer}</p>
           </details>
         ))}

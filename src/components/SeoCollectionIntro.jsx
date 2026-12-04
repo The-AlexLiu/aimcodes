@@ -3,11 +3,10 @@ import SeoEntryHelp from './SeoEntryHelp.jsx'
 import { routePath } from '../seo/routes.js'
 import { collectionCopy } from '../seo/collectionContent.js'
 import { canQuickCopy } from '../seo/dotSelectionContent.js'
-import './collectionCodePicks.css'
 import SeoTopicLinks from './SeoTopicLinks.jsx'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 
-export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, copiedId, onCopy, onSelect, count, t }) {
+export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, copiedId, onCopy, onSelect, count, t, entryState, Card = CrosshairCard }) {
   const content = collectionCopy(locale, collectionKey)
 
   const groups = content.quickPickGroups || [{ title: content.quickPicksTitle, picks: content.quickPicks }]
@@ -25,7 +24,7 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
             {content.featuredCodes.picks.map(({ id, shape }) => {
               const item = crosshairs.find((crosshair) => crosshair.id === id)
               return item && (
-                <CrosshairCard key={id} crosshair={item} shapeLabel={shape}
+                <Card key={id} crosshair={item} shapeLabel={shape} codeOpen={entryState?.codes.has(id)}
                   href={routePath(locale, { type: 'crosshair', crosshairId: id })}
                   copied={copiedId === id} onSelect={onSelect} onCopy={onCopy} t={t} />
               )
@@ -43,7 +42,7 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
             <h2>{group.title}</h2>
             <div>{group.picks.map((pick) => {
               const item = crosshairs.find((crosshair) => crosshair.id === pick.id)
-              return item && <CrosshairCard key={pick.id} crosshair={item}
+              return item && <Card key={pick.id} crosshair={item} codeOpen={entryState?.codes.has(pick.id)}
                 displayName={pick.label} shapeLabel={pick.reason} showCode
                 href={routePath(locale, { type: 'crosshair', crosshairId: pick.id })}
                 copied={copiedId === pick.id} onSelect={onSelect} onCopy={onCopy} t={t} />
@@ -54,11 +53,12 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
           <ul>{group.picks.map((pick) => {
             const crosshair = (pick.showCode || canQuickCopy(locale, collectionKey)) && crosshairs.find((item) => item.id === pick.id)
             const copied = copiedId === pick.id
+            const codeOpen = entryState?.codes.has(pick.id)
             return (
               <li key={pick.id}>
                 <div className={crosshair ? 'seo-quick-pick-actions' : undefined}>
                   <a href={routePath(locale, { type: 'crosshair', crosshairId: pick.id })}>{pick.label}</a>
-                  {crosshair && (
+                  {crosshair && (onCopy ? (
                     <button
                       className="secondary-button"
                       type="button"
@@ -67,11 +67,16 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
                     >
                       {t(copied ? 'actions.copiedShort' : 'actions.copyShort')}
                     </button>
-                  )}
+                  ) : pick.showCode ? null : (
+                    <details className="card-code" data-entry-code={pick.id}>
+                      <summary>{t('modal.code')}</summary>
+                      <code>{crosshair.code}</code>
+                    </details>
+                  ))}
                 </div>
                 <span>{pick.reason}</span>
-                {pick.showCode && crosshair && (
-                  <details className="card-code">
+                {(pick.showCode || codeOpen) && crosshair && (
+                  <details className="card-code" data-entry-code={pick.id} open={codeOpen || undefined}>
                     <summary>{t('modal.code')}</summary>
                     <code>{crosshair.code}</code>
                   </details>
@@ -82,7 +87,7 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
         </section>)
       )}
       {['dot', 'best'].includes(collectionKey) && <SeoEntryHelp locale={locale} />}
-      {!content.featuredCodes && <SeoTopicLinks locale={locale} activeCollection={collectionKey} collectionKeys={content.introCollectionKeys} />}
+      {!content.featuredCodes && <SeoTopicLinks initiallyOpen={entryState?.topicsOpen} locale={locale} activeCollection={collectionKey} collectionKeys={content.introCollectionKeys} />}
     </section>
   )
 }

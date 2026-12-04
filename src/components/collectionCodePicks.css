@@ -1,4 +1,4 @@
-.article-featured-codes.collection-code-picks > div {
+.article-featured-codes.collection-code-picks > div:not(.circle-next-actions) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
   max-width: 570px;
 }
@@ -10,3 +10,9 @@
 .collection-code-picks .card-info {
   overflow-wrap: anywhere;
 }
+
+.topbar .entry-language { position: relative; }
+.topbar .entry-language > summary { list-style: none; }
+.topbar .entry-language > summary::-webkit-details-marker { display: none; }
+.topbar .entry-language > div { position: absolute; right: 0; top: 100%; display: grid; min-width: 140px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.topbar .entry-language > div a { padding: 10px; color: var(--text); text-decoration: none; }
