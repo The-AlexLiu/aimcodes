@@ -40,6 +40,7 @@ import { crosshairSlug, isIndexableRoute, routePath, SEO_COLLECTIONS } from './r
 import { trustCopy } from './trustContent.js'
 import { seoToolCopy } from './toolContent.js'
 import { proPlayerHubCopy } from './proPlayerContent.js'
+import { HOME_PREVIEW, homePreviewAlt } from './homePreview.js'
 
 export const SITE_ORIGIN = 'https://aimcodes.com'
 export const OG_IMAGE_PATH = '/og-aimcodes.png'
@@ -146,6 +147,7 @@ export const SEO_ROUTE_UPDATED_AT = Object.freeze({
     'pt-BR:article:copy',
     ...Object.keys(localeRoutes).flatMap(locale => [`${locale}:tool:decoder`, `${locale}:tool:playbook`]),
   ].map(key => [key, '2026-11-27'])),
+  ...Object.fromEntries(Object.keys(localeRoutes).map(locale => [`${locale}:home:`, '2026-12-07'])),
 })
 
 export function routeContentUpdatedAt(locale, route) {
@@ -274,7 +276,10 @@ export function routeMetadata(locale, route, crosshair) {
   let standaloneImagePath = null
   let imageAlt = title
 
-  if (route.type === 'crosshair' && crosshair) {
+  if (route.type === 'home') {
+    imagePath = HOME_PREVIEW.path
+    imageAlt = homePreviewAlt(locale)
+  } else if (route.type === 'crosshair' && crosshair) {
     const searchName = crosshairDisplayName(locale, crosshair)
     imagePath = `/images/og/crosshairs/${crosshairSlug(crosshair.id)}.jpg`
     standaloneImagePath = `/images/crosshairs/${crosshairSlug(crosshair.id)}.webp`
@@ -435,8 +440,8 @@ export function routeMetadata(locale, route, crosshair) {
     imagePath,
     standaloneImage: standaloneImagePath ? `${SITE_ORIGIN}${standaloneImagePath}` : null,
     imageAlt,
-    imageWidth: 1200,
-    imageHeight: 630,
+    imageWidth: route.type === 'home' ? HOME_PREVIEW.width : 1200,
+    imageHeight: route.type === 'home' ? HOME_PREVIEW.height : 630,
   }
 }
 

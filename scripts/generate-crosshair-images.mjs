@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { catalogCrosshairs, crosshairCollections, indexableCrosshairIds, indexableCrosshairs } from '../src/data/catalogManifest.js'
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
 import { crosshairSlug } from '../src/seo/routes.js'
+import { HOME_PREVIEW } from '../src/seo/homePreview.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const publicRoot = resolve(projectRoot, 'public')
@@ -103,9 +104,9 @@ function lineSetSvg(centerX, centerY, line, color, scale, outline) {
   ].join('')
 }
 
-function crosshairSvg(crosshair, centerX, centerY, baseScale) {
+function crosshairSvg(crosshair, centerX, centerY, baseScale, maxScale = 18) {
   const parsed = parseCrosshairCode(crosshair.code, { fallbackColor: crosshair.color })
-  const scale = Math.min(18, baseScale * Math.max(1, crosshair.previewScale || 1))
+  const scale = Math.min(maxScale, baseScale * Math.max(1, crosshair.previewScale || 1))
   const { settings } = parsed
   const blocks = [
     lineSetSvg(centerX, centerY, settings.outer, parsed.color, scale, settings.outline),
@@ -259,6 +260,21 @@ for (const collection of Object.values(crosshairCollections)) {
     .toFile(outputPath)
   generatedCount += 1
 }
+
+// Frame the actual homepage profile for the small, often square search crop.
+const { crosshairId, path: homePreviewPath, width, height } = HOME_PREVIEW
+const homeCrosshair = catalogCrosshairs.find(({ id }) => id === crosshairId)
+if (!homeCrosshair) throw new Error(`Homepage preview profile not found: ${crosshairId}`)
+const homeSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  <rect width="100%" height="100%" fill="#101c24" />
+  <image href="${backgroundDataUrl}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" />
+  <rect width="100%" height="100%" fill="#0a141c" fill-opacity="0.73" />
+  ${crosshairSvg(homeCrosshair, width / 2, height / 2, 42, 42)}
+</svg>`)
+const homeOutputPath = resolve(publicRoot, homePreviewPath.slice(1))
+await mkdir(dirname(homeOutputPath), { recursive: true })
+await sharp(homeSvg).webp({ quality: 84 }).toFile(homeOutputPath)
+generatedCount += 1
 
 await writeFile(manifestPath, `${JSON.stringify(nextManifest, null, 2)}\n`)
 console.log(`Image generation complete: ${generatedCount} generated, ${reusedCount} reused from verified content hashes.`)

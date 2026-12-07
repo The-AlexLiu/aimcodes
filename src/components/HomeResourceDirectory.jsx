@@ -1,5 +1,6 @@
 import HomeAgentSection from './HomeAgentSection.jsx'
 import { collectionCopy } from '../seo/collectionContent.js'
+import { HOME_PREVIEW } from '../seo/homePreview.js'
 import { guideResourceLabel, toolResourceLabel } from '../seo/resourceLabels.js'
 import { DISCOVERABLE_COLLECTION_KEYS, routePath } from '../seo/routes.js'
 import Icon from './Icon.jsx'
@@ -31,7 +32,7 @@ const guideKeys = Object.freeze([
 const toolKeys = Object.freeze(['playbook', 'generator', 'decoder', 'preview', 'comparison'])
 
 const searchOpportunityRoutes = Object.freeze([
-  Object.freeze({ type: 'crosshair', crosshairId: 'tenz', labelKey: 'tenz' }),
+  Object.freeze({ type: 'crosshair', crosshairId: HOME_PREVIEW.crosshairId, labelKey: 'tenz' }),
   Object.freeze({ type: 'collection', collectionKey: 'circle', labelKey: 'circle' }),
   Object.freeze({ type: 'collection', collectionKey: 'pink', labelKey: 'pink' }),
   Object.freeze({ type: 'article', articleKey: 'copy', labelKey: 'copy' }),
@@ -139,6 +140,9 @@ export default function HomeResourceDirectory({ locale }) {
         <div>
           {searchOpportunityRoutes.map((item) => (
             <a href={routePath(locale, item)} key={item.labelKey}>
+              {item.crosshairId === HOME_PREVIEW.crosshairId && (
+                <img src={HOME_PREVIEW.path} width={HOME_PREVIEW.width} height={HOME_PREVIEW.height} loading="lazy" decoding="async" alt="" />
+              )}
               {copy.trendingLabels[item.labelKey]}
             </a>
           ))}
