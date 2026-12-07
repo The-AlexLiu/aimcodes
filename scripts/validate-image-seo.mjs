@@ -11,6 +11,7 @@ import {
 } from '../src/data/catalogManifest.js'
 import { createTranslator, localizeCrosshair } from '../src/i18n/translations.js'
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
+import { HOME_PREVIEW } from '../src/seo/homePreview.js'
 import { routeMetadata, SITE_ORIGIN } from '../src/seo/metadata.js'
 import { crosshairSlug, isIndexableRoute, routePath } from '../src/seo/routes.js'
 
@@ -54,6 +55,8 @@ if (standaloneFiles.filter((name) => name.endsWith('.webp')).length < imageCross
 if (crosshairOgFiles.filter((name) => name.endsWith('.jpg')).length < imageCrosshairs.length) errors.push(`crosshair OG image count mismatch: expected at least ${imageCrosshairs.length}`)
 if (collectionOgFiles.filter((name) => name.endsWith('.jpg')).length !== crosshairCollectionKeys.length) errors.push(`collection OG image count mismatch: expected ${crosshairCollectionKeys.length}`)
 
+await validateImage(resolve(distRoot, HOME_PREVIEW.path.slice(1)), { width: HOME_PREVIEW.width, height: HOME_PREVIEW.height, format: 'webp' })
+
 const imageSitemapPath = resolve(distRoot, 'sitemap-images.xml')
 await access(imageSitemapPath).catch((error) => errors.push(`${imageSitemapPath}: ${error.message}`))
 const imageSitemap = await readFile(imageSitemapPath, 'utf8').catch(() => '')
@@ -61,11 +64,13 @@ const sitemapPages = [...imageSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((mat
 const sitemapImages = [...imageSitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((match) => match[1])
 const expectedSitemapCount = Object.keys(localeRoutes).reduce((count, locale) => (
   count
+  + Number(isIndexableRoute({ type: 'home' }, locale))
   + crosshairCollectionKeys.filter((collectionKey) => isIndexableRoute({ type: 'collection', collectionKey }, locale)).length
   + indexableCrosshairIds.filter((crosshairId) => isIndexableRoute({ type: 'crosshair', crosshairId }, locale)).length
 ), 0)
 const expectedSitemapImageCount = Object.keys(localeRoutes).reduce((count, locale) => (
   count
+  + Number(isIndexableRoute({ type: 'home' }, locale))
   + crosshairCollectionKeys.filter((collectionKey) => isIndexableRoute({ type: 'collection', collectionKey }, locale)).length
   + indexableCrosshairIds.filter((crosshairId) => isIndexableRoute({ type: 'crosshair', crosshairId }, locale)).length * 2
 ), 0)
@@ -75,6 +80,19 @@ if (new Set(sitemapPages).size !== sitemapPages.length) errors.push('sitemap-ima
 if (sitemapImages.some((url) => !url.startsWith(`${SITE_ORIGIN}/images/`))) errors.push('sitemap-images.xml: image URL outside the public image directory found')
 
 for (const locale of Object.keys(localeRoutes)) {
+  const home = routeMetadata(locale, { type: 'home' })
+  const homeHtml = await readFile(resolve(distRoot, routePath(locale, { type: 'home' }).slice(1), 'index.html'), 'utf8')
+  for (const expected of [
+    `<meta property="og:image" content="${home.image}" />`,
+    `<meta name="twitter:image" content="${home.image}" />`,
+    `"primaryImageOfPage":{"@id":"${home.canonical}#primaryimage"}`,
+    `<img src="${home.image}" width="${HOME_PREVIEW.width}" height="${HOME_PREVIEW.height}"`,
+  ]) if (!homeHtml.includes(expected)) errors.push(`${home.canonical}: missing ${expected}`)
+  const homeEntry = imageSitemap.split('</url>').find((entry) => entry.includes(`<loc>${home.canonical}</loc>`))
+  if (isIndexableRoute({ type: 'home' }, locale) && !homeEntry?.includes(`<image:loc>${home.image}</image:loc>`)) {
+    errors.push(`sitemap-images.xml: missing homepage image for ${home.canonical}`)
+  }
+
   const t = createTranslator(locale)
   const localizedCrosshairs = catalogCrosshairs.map((item) => localizeCrosshair(item, locale, t))
 

@@ -102,6 +102,7 @@ import {
   SEO_CONTENT_UPDATED_AT,
   SITE_ORIGIN,
 } from '../src/seo/metadata.js'
+import { HOME_PREVIEW } from '../src/seo/homePreview.js'
 import { articleCopy } from '../src/seo/articles.js'
 import { seoToolCopy } from '../src/seo/toolContent.js'
 import { ASCENT_EXAMPLE_HASH, createAscentExample } from '../src/data/playbookExample.js'
@@ -180,6 +181,18 @@ function structuredData(locale, route, crosshair, localizedCrosshairs) {
       publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     },
   ]
+
+  if (route.type === 'home') {
+    graph.push({
+      '@type': 'WebPage',
+      '@id': `${metadata.canonical}#webpage`,
+      url: metadata.canonical,
+      name: metadata.title,
+      description: metadata.description,
+      inLanguage: localeRoutes[locale].htmlLang,
+      isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+    })
+  }
 
   if (route.type === 'catalog' || route.type === 'collection' || route.type === 'players') {
     const collectionIds = route.type === 'collection'
@@ -510,11 +523,14 @@ function staticLinks(locale, items) {
 
 // Use the same manifest records as the live gallery, including the real code.
 // Native details remain usable when scripts fail or are disabled.
-function staticCrosshairCards(locale, items, heading, preserveOpenCode = false) {
+function staticCrosshairCards(locale, items, heading, { preserveOpenCode = false, homePreview = false } = {}) {
   const t = createTranslator(locale)
   const cards = items.map((item) => {
     const metadata = routeMetadata(locale, { type: 'crosshair', crosshairId: item.id }, item)
-    return `<article class="seo-static-card"><h3><a href="${routePath(locale, { type: 'crosshair', crosshairId: item.id })}">${escapeHtml(item.shortName)}</a></h3>${item.shapeLabel ? `<p>${escapeHtml(item.shapeLabel)}</p>` : ''}<img src="${metadata.standaloneImage}" width="1080" height="1080" loading="lazy" alt="${escapeHtml(metadata.imageAlt)}" /><details${preserveOpenCode ? ` data-entry-code="${escapeHtml(item.id)}"` : ''}><summary>${escapeHtml(t('modal.code'))}</summary><code>${escapeHtml(item.code)}</code></details></article>`
+    const image = homePreview && item.id === HOME_PREVIEW.crosshairId
+      ? routeMetadata(locale, { type: 'home' })
+      : { image: metadata.standaloneImage, imageWidth: 1080, imageHeight: 1080, imageAlt: metadata.imageAlt }
+    return `<article class="seo-static-card"><h3><a href="${routePath(locale, { type: 'crosshair', crosshairId: item.id })}">${escapeHtml(item.shortName)}</a></h3>${item.shapeLabel ? `<p>${escapeHtml(item.shapeLabel)}</p>` : ''}<img src="${image.image}" width="${image.imageWidth}" height="${image.imageHeight}" loading="lazy" alt="${escapeHtml(image.imageAlt)}" /><details${preserveOpenCode ? ` data-entry-code="${escapeHtml(item.id)}"` : ''}><summary>${escapeHtml(t('modal.code'))}</summary><code>${escapeHtml(item.code)}</code></details></article>`
   }).join('')
   return `<section><h2>${escapeHtml(heading)}</h2><div class="seo-static-card-grid">${cards}</div></section>`
 }
@@ -602,7 +618,7 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
   if (route.type === 'home') {
     const featured = homeFeaturedCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id)).filter(Boolean)
     const initialPreview = localizedCrosshairs.find((item) => item.id === catalogCrosshairs[0].id)
-    return `<main class="seo-static-shell"><h1>${escapeHtml(localized.home.title)}</h1><p>${escapeHtml(localized.home.intro)}</p>${staticCrosshairCards(locale, [initialPreview].filter(Boolean), localized.home.tryNow)}${staticCrosshairCards(locale, featured, localized.home.popular)}<section><h2>${escapeHtml(agentsCopy(locale).homeTitle)}</h2><p>${escapeHtml(agentsCopy(locale).intro)}</p>${staticAgentCards(locale, featuredAgents)}<a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(agentsCopy(locale).viewAll)}</a></section>${staticTopicLinks(locale)}${staticPublisherValue(locale, 'home')}</main>`
+    return `<main class="seo-static-shell"><h1>${escapeHtml(localized.home.title)}</h1><p>${escapeHtml(localized.home.intro)}</p>${staticCrosshairCards(locale, [initialPreview].filter(Boolean), localized.home.tryNow, { homePreview: true })}${staticCrosshairCards(locale, featured, localized.home.popular)}<section><h2>${escapeHtml(agentsCopy(locale).homeTitle)}</h2><p>${escapeHtml(agentsCopy(locale).intro)}</p>${staticAgentCards(locale, featuredAgents)}<a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(agentsCopy(locale).viewAll)}</a></section>${staticTopicLinks(locale)}${staticPublisherValue(locale, 'home')}</main>`
   }
   if (route.type === 'catalog') {
     const indexableItems = indexableCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id)).filter(Boolean)
@@ -637,7 +653,7 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
     const collectionList = staticLinks(locale, route.collectionKey === 'funny' ? items.slice(12) : items)
     const related = `${(collection.relatedCollectionKeys || []).filter((relatedCollectionKey) => discoverableCollectionSet.has(relatedCollectionKey)).map((relatedCollectionKey) => `<a href="${routePath(locale, { type: 'collection', collectionKey: relatedCollectionKey })}">${escapeHtml(collectionCopy(locale, relatedCollectionKey).title)}</a>`).join('')}${(collection.relatedArticleKeys || []).map((articleKey) => `<a href="${routePath(locale, { type: 'article', articleKey })}">${escapeHtml(articleCopy(locale, articleKey).title)}</a>`).join('')}${(collection.relatedToolKeys || []).map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')}`
     const faq = collection.faq.map(([question, answer]) => `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('')
-    const gallery = route.collectionKey === 'funny' ? staticCrosshairCards(locale, items.slice(0, 12), collection.gridTitle, true) : ''
+    const gallery = route.collectionKey === 'funny' ? staticCrosshairCards(locale, items.slice(0, 12), collection.gridTitle, { preserveOpenCode: true }) : ''
     const list = collection.featuredCodes
       ? `<section id="collection"><h2>All circle crosshairs</h2>${collectionList}</section>${topicNav}`
       : collectionList
@@ -964,8 +980,8 @@ const crosshairSitemapEntries = indexedRoutes
 const crosshairSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${crosshairSitemapEntries}\n</urlset>\n`
 await writeFile(resolve(distRoot, 'sitemap-crosshairs.xml'), crosshairSitemap)
 
-const imageSitemapEntries = indexedRoutes
-  .filter(({ route }) => route.type === 'crosshair' || route.type === 'collection')
+const imageSitemapPages = indexedRoutes.filter(({ route }) => ['home', 'crosshair', 'collection'].includes(route.type))
+const imageSitemapEntries = imageSitemapPages
   .map(({ locale, route, crosshair }) => {
     const metadata = routeMetadata(locale, route, crosshair)
     const images = [metadata.standaloneImage, metadata.image]
@@ -994,7 +1010,7 @@ const notFound = replaceSeoBlock(template, notFoundSeo)
   .replace('<div id="root"></div>', '<main class="not-found-page"><span>404</span><h1>That crosshair missed</h1><p>This page does not exist. Head back to the crosshair catalog and pick another one.</p><a class="primary-button" href="/en/crosshairs/">Browse crosshairs</a></main>')
 await writeFile(resolve(distRoot, '404.html'), notFound)
 
-const imageSitemapPageCount = indexedRoutes.filter(({ route }) => route.type === 'crosshair' || route.type === 'collection').length
-const imageSitemapImageCount = indexedRoutes.reduce((count, { route }) => count + (route.type === 'crosshair' ? 2 : route.type === 'collection' ? 1 : 0), 0)
+const imageSitemapPageCount = imageSitemapPages.length
+const imageSitemapImageCount = imageSitemapPages.reduce((count, { route }) => count + (route.type === 'crosshair' ? 2 : 1), 0)
 const indexedCrosshairRouteCount = indexedRoutes.filter(({ route }) => route.type === 'crosshair').length
 console.log(`Generated ${generatedCount} localized HTML routes; ${indexedRoutes.length} canonical URLs added to sitemap.xml; ${indexedCrosshairRouteCount} crosshair URLs added to sitemap-crosshairs.xml; ${imageSitemapPageCount} pages and ${imageSitemapImageCount} image references added to sitemap-images.xml.`)
