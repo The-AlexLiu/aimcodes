@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import CrosshairCanvas from './CrosshairCanvas.jsx'
 import Icon from './Icon.jsx'
 import { crosshairColorPresets, previewBackgroundOptions as backgroundOptions } from '../data/previewOptions.js'
@@ -26,13 +27,23 @@ export default function CrosshairPreviewWorkspace({
   onShare,
   t,
 }) {
+  const [scale, setScale] = useState(previewScale)
   return (
     <section className={`workspace ${route.type === 'crosshair' ? 'is-crosshair-detail' : 'is-home-preview'}`} id="preview" aria-label={t('workspace.label')}>
       <div className="preview-frame">
         <img src={activeBackground.image} alt={t('preview.mapAlt', { map: activeBackgroundName })} width="914" height="514" loading="eager" decoding="async" fetchPriority="high" />
-        <CrosshairCanvas crosshair={selected} scale={previewScale} label={t('card.test', { name: selected.name })} />
+        <CrosshairCanvas crosshair={selected} scale={scale} label={t('card.test', { name: selected.name })} />
         <div className="hud-map" aria-hidden="true"><strong>{activeBackgroundName.toLocaleUpperCase(locale)}</strong></div>
         <span className="hud-ticks" aria-hidden="true" />
+        <div className="preview-zoom" role="group" aria-label={t('preview.zoom')} aria-describedby="preview-zoom-help">
+          {[1, previewScale, 4].map(value => (
+            <button key={value} type="button" aria-pressed={scale === value} onClick={() => setScale(value)}
+              title={value === previewScale ? t('preview.reset') : t('preview.help')}>
+              {value.toLocaleString(locale)}×
+            </button>
+          ))}
+          <span id="preview-zoom-help" className="visually-hidden">{t('preview.help')}</span>
+        </div>
         <span className="corner corner-tl" />
         <span className="corner corner-tr" />
         <span className="corner corner-bl" />

@@ -2,9 +2,23 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
 import { catalogCrosshairs } from '../src/data/catalogManifest.js'
-import { dedupeCrosshairsByAppearance } from '../src/utils/crosshairSimilarity.js'
+import { dedupeCrosshairsByAppearance, haveSameVisibleShape } from '../src/utils/crosshairSimilarity.js'
 import { searchCatalog } from '../src/utils/catalogSearch.js'
 import { createTranslator, localizeCrosshair } from '../src/i18n/translations.js'
+
+test('shape comparisons stay current when a profile changes or becomes invalid', () => {
+  const dot = catalogCrosshairs.find(({ id }) => id === 'demon1')
+  const cross = catalogCrosshairs.find(({ id }) => id === 'tenz')
+  const edited = { ...dot }
+  assert.equal(haveSameVisibleShape(dot, edited), true)
+  edited.code = cross.code
+  assert.equal(haveSameVisibleShape(dot, edited), false)
+  assert.equal(haveSameVisibleShape(cross, edited), true)
+  edited.code = 'invalid'
+  assert.equal(haveSameVisibleShape(cross, edited), false)
+  edited.code = dot.code
+  assert.equal(haveSameVisibleShape(dot, edited), true)
+})
 
 for (const language of ['en', 'es', 'pt-BR', 'zh-CN', 'ja']) {
   test(`${language}: find a player's source profile without changing default style count`, () => {

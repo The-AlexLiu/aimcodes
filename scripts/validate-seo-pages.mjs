@@ -1,3 +1,4 @@
+import { agentDirectory } from '../src/data/agentDirectory.js'
 import { breadcrumbCopy } from '../src/seo/breadcrumbs.js'
 import { access, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -82,7 +83,9 @@ for (const locale of Object.keys(localeRoutes)) {
         '"width":512',
         '"height":512',
         `"email":"${CONTACT_EMAIL}"`,
-        route.type === 'collection' ? 'data-collection-entry' : '<main class="seo-static-shell">',
+        route.type === 'collection' ? 'data-collection-entry'
+          : route.type === 'article' && !agentDirectory.some(agent => agent.id === route.articleKey)
+            ? 'data-article-entry' : '<main class="seo-static-shell">',
         '<h1>',
         '<script type="module" crossorigin src="/assets/',
       ]
@@ -139,7 +142,13 @@ for (const locale of Object.keys(localeRoutes)) {
         if (!html.includes('"@type":"BreadcrumbList"')) errors.push(`${path}: article BreadcrumbList missing`)
         if (article.faq.length && !html.includes('"@type":"FAQPage"')) errors.push(`${path}: article FAQPage missing`)
         if (!article.faq.length && html.includes('"@type":"FAQPage"')) errors.push(`${path}: empty article FAQPage must be omitted`)
-        if (!html.includes(`<nav aria-label="${escapeHtml(breadcrumbCopy(locale).breadcrumb)}">`)) errors.push(`${path}: visible breadcrumb missing`)
+        const breadcrumb = escapeHtml(breadcrumbCopy(locale).breadcrumb)
+        const actualNav = agentDirectory.some(agent => agent.id === route.articleKey) ? '<nav' : '<nav class="seo-breadcrumbs"'
+        if (!html.includes(`${actualNav} aria-label="${breadcrumb}">`)) errors.push(`${path}: visible breadcrumb missing`)
+        for (const id of article.featuredCodes?.ids || []) {
+          const item = catalogCrosshairs.find(profile => profile.id === id)
+          if (!html.includes(`data-entry-copy="${id}"`) || !html.includes(`<code>${item.code}</code>`)) errors.push(`${path}: missing copyable example ${id}`)
+        }
         if (route.articleKey === 'statistics' && !html.includes('"@type":"Dataset"')) errors.push(`${path}: Dataset structured data missing`)
         for (const id of article.recommendedCrosshairIds) {
           if (!html.includes(routePath(locale, { type: 'crosshair', crosshairId: id }))) errors.push(`${path}: missing recommended crosshair link for ${id}`)

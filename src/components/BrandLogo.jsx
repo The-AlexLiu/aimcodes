@@ -2,7 +2,9 @@ export function BrandMark({ compact = false }) {
   return (
     <img
       className={`brand-mark ${compact ? 'is-compact' : ''}`}
-      src="/brand/aimcodes-logo-transparent-v2.png"
+      src="/favicon-v2.png"
+      width="38"
+      height="38"
       alt=""
       aria-hidden="true"
       draggable="false"

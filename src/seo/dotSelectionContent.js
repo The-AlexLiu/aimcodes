@@ -10,11 +10,31 @@ const copy = {
   ja: { title: '純粋なドットと小さな十字を比較', picks: [['白いドット', 'Demon1はサイズ2のドットと輪郭を使い、インナーラインとアウターラインを無効にしています。'], ['白い小型十字', 'Tap Dot Apexはサイズ1のドットに、長さ1・太さ1のインナーラインを組み合わせています。1ピクセルだけの点ではありません。'], ['太めの白い中心', 'Pixelはサイズ2のドットと太さ4のインナーラインを組み合わせています。細い点を見失うときに試してください。']], faq: [['白いドットだけにするには？', '白を選び、センタードットを有効にして両方のラインを無効にします。上のDemon1を明暗両方の背景で試せます。'], ['小さいドットは必ず1ピクセル？', 'いいえ。Tap Dot Apexにはサイズ1のドットと短い線があります。Demon1は両方のラインを無効にしています。']] },
 }
 const dotGroups = {
-  en: ['Pure dot codes', 'Tiny crosses when a dot is hard to see', 'Small cyan dot', 'Needle uses a size-1 center dot, with no outline or lines. Compare it at normal scale before copying.'],
-  es: ['Códigos de punto puro', 'Cruces pequeñas si pierdes el punto', 'Punto cian pequeño', 'Needle usa un punto de tamaño 1, sin contorno ni líneas. Compruébalo a escala normal antes de copiar.'],
-  'pt-BR': ['Códigos de ponto puro', 'Cruzes pequenas se o ponto sumir', 'Ponto ciano pequeno', 'Needle usa ponto de tamanho 1, sem contorno nem linhas. Confira no tamanho normal antes de copiar.'],
-  'zh-CN': ['纯圆点代码', '圆点看不清时，试试微型十字', '青色小圆点', '针尖使用尺寸为 1 的中心点，没有轮廓和线条。复制前先看正常倍率下是否清楚。'],
-  ja: ['ドットだけのコード', '点を見失うときの小型十字', '小さなシアンドット', 'Needleはサイズ1のドットのみで、輪郭とラインはありません。コピー前に通常倍率で確認してください。'],
+  en: {
+    title: 'Pure dot codes', crosses: 'Tiny crosses when a dot is hard to see', guide: 'Make your own dot',
+    intro: 'These dots have both line layers off. Choose white for a dark outline or cyan for a smaller point with no outline.',
+    cyan: 'Small cyan dot', outlined: 'Size 2 with outline', plain: 'Size 1 without outline',
+  },
+  es: {
+    title: 'Códigos de punto puro', crosses: 'Cruces pequeñas si pierdes el punto', guide: 'Cómo crear una mira de punto',
+    intro: 'Ambas miras tienen las líneas interiores y exteriores desactivadas. Elige el punto blanco con contorno o el cian, más pequeño y sin contorno.',
+    cyan: 'Punto cian', outlined: 'Tamaño 2 con contorno', plain: 'Tamaño 1 sin contorno',
+  },
+  'pt-BR': {
+    title: 'Códigos de mira ponto', crosses: 'Cruzes pequenas se o ponto sumir', guide: 'Como fazer uma mira de ponto',
+    intro: 'As duas miras estão com as linhas internas e externas desligadas. Escolha o ponto branco com contorno ou o pontinho ciano sem contorno.',
+    cyan: 'Ponto ciano', outlined: 'Tamanho 2 com contorno', plain: 'Tamanho 1 sem contorno',
+  },
+  'zh-CN': {
+    title: '纯圆点准星代码', crosses: '看不清圆点？试试微型十字', guide: '自己调一个圆点准星',
+    intro: '这两款都关闭了内线和外线。白点有黑色轮廓，青色小圆点更小，不带轮廓。点开预览可以在地图上试色。',
+    cyan: '青色小圆点', outlined: '尺寸 2，带轮廓', plain: '尺寸 1，无轮廓',
+  },
+  ja: {
+    title: 'ドットだけのコード', crosses: '点を見失うときの小型十字', guide: 'ドットの作り方と設定を見る',
+    intro: 'どちらもインナーラインとアウターラインはオフ。輪郭付きの白い点と、輪郭なしの小さなシアンの点を見比べてコピーできます。',
+    cyan: 'シアンのドット', outlined: 'サイズ2・輪郭あり', plain: 'サイズ1・輪郭なし',
+  },
 }
 const navigation = {
   dot: ['dot', 'small', 'plus', 'circle'],
@@ -24,8 +44,8 @@ const navigation = {
 }
 const bunnyCatAndHeart = [
   { id: 'bunny-white', label: 'White bunny', reason: 'Broad white ears' },
-  { id: 'cat-pink', label: 'Pink cat', reason: 'Pink face with a center dot' },
-  { id: 'heart-pink', label: 'Pink heart', reason: 'Heart-shaped profile' },
+  { id: 'cat-pink', label: 'Pink cat', reason: 'Center dot on' },
+  { id: 'heart-pink', label: 'Pink heart', reason: 'Smaller than the cat' },
 ]
 
 const japaneseFunnyPicks = [
@@ -33,8 +53,8 @@ const japaneseFunnyPicks = [
   { id: 'ufo-beam', label: 'UFOビーム', reason: '横に広いシアンの光線' },
 ]
 
-export function canQuickCopy(locale, key) {
-  return key === 'dot' || key === 'best' || (locale === 'en' && key === 'oneTap')
+export function canQuickCopy(key) {
+  return key === 'dot' || key === 'best'
 }
 
 export function completeCollectionSelection(locale, key, content) {
@@ -51,6 +71,7 @@ export function completeCollectionSelection(locale, key, content) {
       intro: 'Pick a bunny, cat or heart and copy its code. Open a shape to see how much of the target it covers on a map.',
       metaTitle: 'Cute VALORANT Crosshair Codes: Bunny, Cat & Heart | AimCodes',
       quickPicksTitle: title,
+      metaDescription: 'Compare the white bunny, pink cat and pink heart at 1× and 4×. Copy a cute VALORANT crosshair code here or open a preview to change its color on a map.',
       quickPicks: bunnyCatAndHeart,
       quickPickGroups: [{ title, picks: bunnyCatAndHeart, layout: 'cards' }],
     }
@@ -67,25 +88,23 @@ export function completeCollectionSelection(locale, key, content) {
       quickPickGroups: [{ title, picks: japaneseFunnyPicks, layout: 'cards' }],
     }
   }
-  if (key !== 'dot') return selected
+  if (key !== 'dot') {
+    if (!selected.quickPicks?.length || key === 'best') return selected
+    return { ...selected, quickPickGroups: [{ title: selected.quickPicksTitle, picks: selected.quickPicks, layout: 'cards' }] }
+  }
   const labels = dotGroups[locale] || dotGroups.en
-  const picks = selected.quickPicks
-  const pure = [picks[0], { id: 'needle-cyan', label: labels[2], reason: labels[3] }]
-  if (locale === 'en') {
-    const dots = [
-      { ...pure[0], reason: 'Size 2 with outline' },
-      { ...pure[1], reason: 'Size 1 without outline' },
-    ]
-    return { ...selected,
-      intro: 'Choose an outlined white dot or a tiny cyan dot. Both have inner and outer lines turned off. Compare them at 1× or 4× and copy the code you want.',
+  const [white, ...crosses] = selected.quickPicks
+  const dots = [
+    { ...white, reason: `${labels.outlined}\n#FFFFFF` },
+    { id: 'needle-cyan', label: labels.cyan, reason: `${labels.plain}\n#00FFFF` },
+  ]
+  return { ...selected,
+    intro: labels.intro,
+    ...(locale === 'en' ? {
       metaTitle: 'VALORANT Dot Crosshair Codes: White & Cyan Dots | AimCodes',
       metaDescription: 'Copy a white size-2 dot with an outline or a cyan size-1 dot without one. Preview both VALORANT dot crosshair codes and open their exact settings.',
-      quickPicks: [...dots, ...picks.slice(1)],
-      quickPickGroups: [{ title: labels[0], picks: dots, layout: 'cards' }, { title: labels[1], picks: picks.slice(1) }],
-    }
-  }
-  return { ...selected,
-    quickPicks: [...pure, ...picks.slice(1)],
-    quickPickGroups: [{ title: labels[0], picks: pure }, { title: labels[1], picks: picks.slice(1) }],
+    } : {}),
+    quickPicks: [...dots, ...crosses],
+    quickPickGroups: [{ title: labels.title, picks: dots, layout: 'cards', guide: labels.guide }, { title: labels.crosses, picks: crosses }],
   }
 }

@@ -7,6 +7,7 @@ export default function CrosshairCard({ crosshair, href, selected, copied, onSel
     <button
       className={`icon-button card-copy${copied ? ' is-copied' : ''}`}
       type="button"
+      data-entry-copy={showCode ? crosshair.id : undefined}
       aria-label={t(copied ? 'card.copied' : 'card.copy', { name: accessibleName })}
       title={copied ? t('actions.copiedShort') : t('actions.copyShort')}
       onClick={(event) => {

@@ -526,7 +526,7 @@ function PlaybookEditor({ locale, source }) {
   }
 
   const shareBoard = async () => {
-    const url = new URL(window.location.href)
+    const url = new URL(window.location.pathname, window.location.origin)
     url.hash = `board=${encodeBoard(boardState)}`
     const sharePayload = {
       title: seo.title,
@@ -672,13 +672,13 @@ function PlaybookEditor({ locale, source }) {
             <ToolbarButton active={tool === 'danger'} icon="info" label={copy.danger} onClick={() => setTool('danger')} />
             <ToolbarButton active={tool === 'eraser'} icon="trash" label={copy.eraser} onClick={() => setTool('eraser')} />
           </div>
-          <div className="tactical-color-group" aria-label={copy.color}>
+          <div className="tactical-color-group" role="group" aria-label={copy.color}>
             {DRAW_COLORS.map((item) => <button key={item} type="button" aria-pressed={color === item} className={color === item ? 'is-active' : ''} style={{ '--marker-color': item }} aria-label={`${copy.color} ${item}`} onClick={() => setColor(item)} />)}
           </div>
           <div className="tactical-history-group">
             <button className="tactical-rotate-button" type="button" title={copy.rotateAbility} aria-label={copy.rotateAbility} onClick={rotateSelectedAbility} disabled={!canRotateSelected}><Icon name="rotate" size={17} /><span>{copy.rotateAbility}</span></button>
-            <button type="button" onClick={undo} disabled={historyIndex <= 0}><Icon name="rotate" size={17} /><span>{copy.undo}</span></button>
-            <button type="button" onClick={redo} disabled={historyIndex >= history.length - 1}><Icon name="rotate" size={17} className="is-flipped" /><span>{copy.redo}</span></button>
+            <button type="button" aria-label={copy.undo} title={copy.undo} onClick={undo} disabled={historyIndex <= 0}><Icon name="rotate" size={17} /><span>{copy.undo}</span></button>
+            <button type="button" aria-label={copy.redo} title={copy.redo} onClick={redo} disabled={historyIndex >= history.length - 1}><Icon name="rotate" size={17} className="is-flipped" /><span>{copy.redo}</span></button>
           </div>
         </div>
 
@@ -776,7 +776,7 @@ function PlaybookEditor({ locale, source }) {
             <div className="tactical-quick-start"><span>01</span><h3>{copy.quickStart}</h3><ol>{copy.quickSteps.map((step) => <li key={step}>{step}</li>)}</ol></div>
             <details className="tactical-notes">
               <summary>{copy.notes}</summary>
-              <textarea value={boardState.notes} rows="6" placeholder={copy.notesPlaceholder} onChange={(event) => setBoardState((current) => ({ ...current, notes: event.target.value }))} />
+              <textarea aria-label={copy.notes} value={boardState.notes} rows="6" placeholder={copy.notesPlaceholder} onChange={(event) => setBoardState((current) => ({ ...current, notes: event.target.value }))} />
             </details>
             <div className="tactical-board-actions">
               <button className="primary-button" type="button" onClick={exportBoard}><Icon name="monitor" size={17} />{status === 'exported' ? copy.exported : copy.export}</button>

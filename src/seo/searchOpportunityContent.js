@@ -14,19 +14,30 @@ const collectionUpdates = {
         ['Is a very small dot crosshair always one pixel?', 'No. A profile called a dot may also contain short inner lines. Check the code settings: Tap Dot Apex has a size-1 center dot plus lines, while the listed Demon1 profile disables both line layers.'],
       ],
     },
+    double: {
+      intro: 'A double crosshair uses two sets of lines in one profile. These two codes keep the inner offset at 1 and move the outer marks farther apart.',
+      metaDescription: 'Copy a double VALORANT crosshair with two sets of lines. Compare outer offsets 5 and 7, then open either code to try another color on a map.',
+      quickPicksTitle: 'Compare the outer gap',
+      quickPicks: [
+        { id: 'twin-line-apex', label: 'Red double cross', reason: 'Outer offset 5' },
+        { id: 'twin-line-drift', label: 'White double cross', reason: 'Outer offset 7' },
+      ],
+    },
     small: {
       introCollectionKeys: ['small', 'dot', 'plus', 'oneTap'],
-      intro: 'Compare small dot-style crosshairs, tiny open crosses and short closed crosses. Use the examples below to choose how much center space and line thickness you want before copying a code.',
-      quickPicksTitle: 'Three small crosshairs with different centers',
+      intro: 'The cyan and white crosses leave the center open. Choose the thicker white dot if thin lines disappear against the map.',
+      metaTitle: 'Small VALORANT Crosshair Codes – Tiny Crosses & Dots | AimCodes',
+      metaDescription: 'Compare and copy three small VALORANT crosshairs. Try a tiny cyan cross with an outline, a white cross with a wider gap or a thick dot with short lines.',
+      quickPicksTitle: 'Two tiny crosses and a thicker dot',
       quickPicks: [
-        { id: 'micro-gap-apex', showCode: true, label: 'Tiny cyan open cross', reason: 'Micro Gap Apex: inner length 1, thickness 1, offset 1; center dot off, outline on.' },
-        { id: 'micro-gap-bolt', label: 'Small white cross with a gap', reason: 'Micro Gap Bolt: inner length 1, thickness 1, offset 2; center dot and outline off.' },
-        { id: 'small-dot-thick', label: 'Small dot-style center', reason: 'Pixel: size-2 center dot plus length-1, thickness-4 inner lines with offset 0. More visible, but it covers more of the target.' },
+        { id: 'micro-gap-apex', label: 'Cyan cross', reason: 'Offset 1, outline on' },
+        { id: 'micro-gap-bolt', label: 'White cross', reason: 'Offset 2, outline off' },
+        { id: 'small-dot-thick', label: 'Thick white dot', reason: 'Size 2, line thickness 4' },
       ],
       settingsTitle: 'Small crosshair settings: length, thickness and gap',
       settings: [
-        'Compare Micro Gap Apex and Micro Gap Bolt above for two tiny open centers. Their code settings are shown alongside each link; color and outline also differ, so match those before judging the gap alone.',
-        'For a smaller cross, shorten inner lines first. For a thinner cross, reduce thickness. Offset changes the space around the center rather than line weight.',
+        'Both crosses use inner lines of length 1 and thickness 1 with the center dot off. Micro Gap Apex has offset 1 and an outline. Micro Gap Bolt has offset 2 and no outline.',
+        'The thick white dot (Pixel) combines a size-2 dot with short inner lines of length 1, thickness 4 and offset 0. To make a pure dot, turn both line layers off.',
         'Use full opacity and compare at normal resolution. If the center disappears after a turn, try a clearer color or one step more thickness before shrinking it again.',
         'Import into a spare profile and test a distant target in the range. A tiny crosshair changes the visual reference, not weapon accuracy.',
       ],
@@ -34,12 +45,13 @@ const collectionUpdates = {
     },
     plus: {
       gridTitle: 'Plus crosshair codes: closed and open centers',
-      quickPicksTitle: 'Compare two compact plus settings',
+      intro: 'Both plus signs use inner lines of length 2 and thickness 3. The red arms meet in the middle. The outlined white version leaves a small gap.',
+      quickPicksTitle: 'Closed or open center?',
       quickPicks: [
-        { id: 'compact-cross-apex', label: 'Closed red plus', reason: 'Compact Cross Apex uses inner length 2, thickness 3 and offset 0. Center dot, outer lines and outline are off.' },
-        { id: 'compact-cross-drift', label: 'White plus with a small gap', reason: 'Compact Cross Drift uses length 2, thickness 3 and offset 1, with an outline. Match color and outline before comparing the gap.' },
+        { id: 'compact-cross-apex', label: 'Red plus', reason: 'Offset 0, outline off' },
+        { id: 'compact-cross-drift', label: 'White plus', reason: 'Offset 1, outline on' },
       ],
-      extraFaq: [['Can a plus crosshair have no gap?', 'Yes. Set inner-line offset to 0 for a closed center, as in Compact Cross Apex above. Increase offset for an opening; neither setting changes bullet accuracy.']],
+      extraFaq: [['Can a plus crosshair have no gap?', 'Yes. Set inner-line offset to 0 for a closed center, as in the red plus above. Increase offset for an opening; neither setting changes bullet accuracy.']],
     },
     cute: {
       introCollectionKeys: ['cute', 'animals', 'funny', 'pink'],
@@ -61,20 +73,21 @@ const collectionUpdates = {
   ja: {
     cute: {
       introCollectionKeys: ['cute', 'animals', 'funny', 'pink'],
-      quickPicksTitle: '猫・うさぎ・ハートのコードを選ぶ',
+      intro: '実寸と4倍で見比べて、好きな形のコードをコピー。マップ上で色も試せます。',
+      quickPicksTitle: '猫・うさぎ・ハートのコード',
       quickPicks: [
-        { id: 'cat-pink', label: '猫のクロスヘアコード', reason: '猫の顔をマップ上で確認し、色を選んでコードをコピーできます。' },
-        { id: 'bunny-white', label: 'うさぎのクロスヘアコード', reason: '白いうさぎを通常倍率で確認。遠くの敵に重ねたとき、太いラインが邪魔にならないか試してください。' },
-        { id: 'heart-pink', label: 'ハートのクロスヘアコード', reason: 'ピンクのハートを明暗の違うマップで比較。色を変更してからコードをコピーできます。' },
+        { id: 'cat-pink', label: 'ピンクの猫', reason: '中央にドット付き' },
+        { id: 'bunny-white', label: '白いうさぎ', reason: '太めの白いライン' },
+        { id: 'heart-pink', label: 'ピンクのハート', reason: '猫より小さめ' },
       ],
       faq: [
-        ['VALORANTの猫・うさぎ・ハートのコードはどこ？', '上の形ごとのリンクを開き、プレビューのコピーボタンから取得できます。画像ではなく、設定を記録したコード全体をコピーしてください。'],
+        ['VALORANTの猫・うさぎ・ハートのコードはどこ？', 'このページ上部で、好きな形の「コピー」を押してください。手動でコピーする場合はコード欄を開き、全文を選択します。'],
         ['かわいいクロスヘアをインポートするには？', '設定のクロスヘア画面でプロファイルコードのインポートを開き、コピーした全文を貼り付けます。普段の設定を残すため、別のプロファイルで試してください。'],
         ['ハートや猫の色を変えても形は残る？', 'AimCodesのプレビューで対応する色を選ぶと、その色を反映したコードをコピーできます。形は保たれますが、背景とのコントラストは変わるので通常倍率で確認しましょう。'],
         ['ランクでも使いやすい？', '形が大きいと遠くの敵を隠しやすくなります。射撃場で中心をすぐ見つけられるか試し、必要なら小型の設定に戻してください。武器の精度は変わりません。'],
       ],
       relatedArticleKeys: ['copy', 'notWorking', 'colors'],
-      metaDescription: 'VALORANTのかわいいクロスヘアを比較。猫・うさぎ・ハートの個別コードへ直接進み、マップでプレビューして色を変更し、コピーできます。',
+      metaDescription: 'VALORANTのかわいいクロスヘアコード一覧。ピンクの猫やハート、白いうさぎを実寸と4倍で見比べて、その場でコピー。マップ上で色も試せます。',
     },
     funny: {
       introCollectionKeys: ['funny', 'cute', 'animals', 'small'],

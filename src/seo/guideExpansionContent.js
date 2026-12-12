@@ -14,7 +14,9 @@ const englishGuides = {
     metaTitle: "How to Copy a Teammate's Crosshair in VALORANT | AimCodes", metaDescription: 'Use the /cc command to copy a teammate crosshair in VALORANT, find the saved profile, and fix the command when it does not work.',
   },
   notWorking: {
-    title: 'VALORANT crosshair code not working? Fix it fast', intro: 'Use this checklist when a profile code will not import, shows “Something went wrong while importing your profile,” or looks different after you paste it.', summary: 'Seeing “Something went wrong while importing your profile”? Copy the complete code again, paste it into Import Profile Code rather than chat, and confirm you have room for another profile. If it imports but looks wrong, compare the actual settings instead of relying on a zoomed image.',
+    title: 'VALORANT crosshair code not working?',
+    intro: 'If you see “Something went wrong while importing your profile,” check the code and your profile slots.',
+    summary: 'Open Settings → Crosshair → Import Profile Code. Paste the full code with no extra text. If you have a free slot and it still fails, try Wide Axis Apex.',
     sections: [
       ['Compare the result with Wide Axis Apex', ['Copy the example above and try importing it as a separate profile. AimCodes reads its primary settings in the browser. Only the game can confirm the import.'], ['If the example imports, copy your original code again from beginning to end and try it in the same import field.', 'If both codes fail, check the import screen and available profile slots below. Keep a backup before removing a saved profile.', 'If the import succeeds but looks different, open the saved primary settings. Wide Axis Apex has inner-line lengths of 5 horizontally and 1 vertically, with thickness 1 and offset 1.']],
       ['Fix “Something went wrong while importing your profile”', ['Open Settings → Crosshair and choose Import Profile Code. Paste the complete code there, not in chat or the profile-name field, and make sure an empty profile slot is available.'], ['Choose Import Profile Code.', 'Free a profile slot if the list is full.', 'Paste the complete code once and confirm.']],
@@ -273,6 +275,7 @@ export function expansionArticleCopy(locale, articleKey) {
   return {
     ...english,
     ...(articleKey === 'notWorking' && {
+      quickLinks: [{ label: 'Check a code in the decoder', route: { type: 'tool', toolKey: 'decoder' } }],
       featuredCodes: { title: 'Try this example profile', ids: [decoderExampleId] },
       recommendedCrosshairIds: [decoderExampleId, 'tenz', 'forsaken', 'small-dot-thick'],
     }),

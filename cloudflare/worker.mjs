@@ -34,11 +34,16 @@ export default {
       url.pathname = target
       return decorate(Response.redirect(url.href, code), request)
     }
-    if (url.hostname === 'www.aimcodes.com') {
-      url.hostname = 'aimcodes.com'
-      return decorate(Response.redirect(url.href, 301), request)
+    const www = url.hostname === 'www.aimcodes.com'
+    const upgrade = url.protocol === 'http:' && liveHosts.has(url.hostname)
+      && (request.method === 'GET' || request.method === 'HEAD')
+    if (upgrade) url.protocol = 'https:'
+    if (www) url.hostname = 'aimcodes.com'
+    // Older campaign links used this English slug. Keep their attribution in one hop.
+    if (path === '/en/reaction-test/' || path === '/en/reaction-test') {
+      return redirect('/en/reaction-time-test/', 301)
     }
-    if (path === '/') {
+    if (path === '/' && !www && !upgrade) {
       const result = redirect(`/${preferredLocale(request.headers.get('Accept-Language') || '')}/`, 302)
       result.headers.set('Vary', 'Accept-Language')
       result.headers.set('Cache-Control', 'no-store')
@@ -55,6 +60,8 @@ export default {
     if (path.startsWith('/api/')) {
       return decorate(new Response('{"code":"service_retired"}', { status: 410, headers: { 'Content-Type': 'application/json' } }), request)
     }
+    // Match retired paths first so old claims cannot leak into a redirect.
+    if (www || upgrade) return redirect(path, 301)
     const result = decorate(await env.ASSETS.fetch(request), request)
     if (result.status === 200 && !result.headers.get('Cache-Control')?.includes('private') && /text\/html/.test(result.headers.get('Content-Type') || '')) result.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
     return result

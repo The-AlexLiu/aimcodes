@@ -1,6 +1,6 @@
 import { routePath } from '../seo/routes.js'
 
-const SHAREABLE_MAPS = new Set(['ascent', 'haven', 'bind'])
+export const SHAREABLE_MAPS = new Set(['ascent', 'haven', 'bind'])
 const SHAREABLE_COLORS = new Set(['white', 'green', 'cyan', 'yellow', 'red', 'pink'])
 
 export function readSharedPreviewOptions(parameters) {

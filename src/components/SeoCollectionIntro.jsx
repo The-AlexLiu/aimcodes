@@ -11,20 +11,22 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
 
   const groups = content.quickPickGroups || [{ title: content.quickPicksTitle, picks: content.quickPicks }]
 
+  const hasPreviews = content.featuredCodes || groups.some(group => group.layout === 'cards')
+
   return (
-    <section className={`seo-page-intro is-collection${collectionKey === 'funny' ? ' is-funny' : ''}`}>
-      <SeoBreadcrumbs locale={locale} section="crosshairs" current={content.title} />
+    <section className={`seo-page-intro is-collection${collectionKey === 'funny' ? ' is-funny' : ''}${hasPreviews ? ' has-previews' : ''}`}>
+      <SeoBreadcrumbs locale={locale} section="crosshairs" current={hasPreviews ? content.label : content.title} />
 
       <h1>{content.title}</h1>
       <p>{content.intro}</p>
       {content.featuredCodes && (
-        <section className="article-featured-codes">
+        <section className="article-featured-codes collection-code-picks">
           <h2>{content.featuredCodes.title}</h2>
           <div>
             {content.featuredCodes.picks.map(({ id, shape }) => {
               const item = crosshairs.find((crosshair) => crosshair.id === id)
               return item && (
-                <Card key={id} crosshair={item} shapeLabel={shape} codeOpen={entryState?.codes.has(id)}
+                <Card key={id} crosshair={item} shapeLabel={shape} showCode codeOpen={entryState?.codes.has(id)}
                   href={routePath(locale, { type: 'crosshair', crosshairId: id })}
                   copied={copiedId === id} onSelect={onSelect} onCopy={onCopy} t={t} />
               )
@@ -47,11 +49,14 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
                 href={routePath(locale, { type: 'crosshair', crosshairId: pick.id })}
                 copied={copiedId === pick.id} onSelect={onSelect} onCopy={onCopy} t={t} />
             })}</div>
+            {group.guide && (
+              <a className="collection-guide" href={routePath(locale, { type: 'article', articleKey: 'makeDot' })}>{group.guide} →</a>
+            )}
           </section>
         ) : <section key={group.title} className="seo-quick-picks" aria-label={group.title}>
           <h2>{group.title}</h2>
           <ul>{group.picks.map((pick) => {
-            const crosshair = (pick.showCode || canQuickCopy(locale, collectionKey)) && crosshairs.find((item) => item.id === pick.id)
+            const crosshair = (pick.showCode || canQuickCopy(collectionKey)) && crosshairs.find((item) => item.id === pick.id)
             const copied = copiedId === pick.id
             const codeOpen = entryState?.codes.has(pick.id)
             return (

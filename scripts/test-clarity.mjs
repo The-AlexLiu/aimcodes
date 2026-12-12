@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { initializeClarity, trackClarityEvent, CLARITY_PROJECT_ID } from '../src/utils/clarity.js'
-import { trackEvent } from '../src/utils/analytics.js'
+import { initializeAnalytics, trackEvent } from '../src/utils/analytics.js'
 import { trustCopy } from '../src/seo/trustContent.js'
 
 function storage(entries = []) {
@@ -47,6 +47,18 @@ test('QA exclusion survives navigation and qa=0 restores tracking', () => {
   assert.equal(initializeClarity(), false)
   fixture('https://aimcodes.com/ja/?qa=0', { session })
   assert.equal(initializeClarity(), true)
+})
+
+test('QA navigation blocks GA4 alongside Clarity before scripts or events are queued', () => {
+  const { session } = fixture('https://aimcodes.com/en/?qa=1')
+  assert.equal(initializeAnalytics(), false)
+  const { scripts } = fixture('https://aimcodes.com/ja/dot-crosshairs/', { session })
+  assert.equal(initializeAnalytics(), false)
+  assert.equal(initializeClarity(), false)
+  assert.equal(trackEvent('crosshair_code_copy'), false)
+  assert.equal(scripts.length, 0)
+  fixture('https://aimcodes.com/ja/?qa=0', { session })
+  assert.equal(initializeAnalytics(), true)
 })
 
 test('opt-out persists and explicit opt-in restores tracking', () => {

@@ -1,9 +1,18 @@
 import fs from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { setTimeout as delay } from 'node:timers/promises'
+import { notificationScope, scopedLocations, verifyNotificationPage } from './indexnow-scope.mjs'
 
 const host = 'aimcodes.com'
 const origin = `https://${host}`
 const explicitUrls = process.env.INDEXNOW_URLS?.split(/\s+/).filter(Boolean) ?? []
 const sitemapFlag = process.argv.indexOf('--sitemap-file')
+const push = process.env.GITHUB_EVENT_NAME === 'push'
+const scopeFlag = process.argv.indexOf('--lastmod')
+const scope = scopeFlag !== -1
+  ? notificationScope(`IndexNow-Lastmod: ${process.argv[scopeFlag + 1]} ${process.argv[scopeFlag + 2]}`)
+  : push && sitemapFlag === -1 && !explicitUrls.length && notificationScope(execFileSync('git', ['log', '-1', '--format=%B'], { encoding: 'utf8' }))
+if (scope && explicitUrls.length) throw new Error('Choose one IndexNow selection method')
 let candidates = explicitUrls
 if (!candidates.length) {
   let sitemap
@@ -17,7 +26,7 @@ if (!candidates.length) {
     sitemap = await response.text()
   }
   // The generated main sitemap contains canonical, indexable HTML pages only.
-  candidates = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(match => match[1].replaceAll('&amp;', '&'))
+  candidates = scope ? scopedLocations(sitemap, scope) : [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(match => match[1].replaceAll('&amp;', '&'))
 }
 const urls = [...new Set(candidates.map(value => {
   const url = new URL(value)
@@ -27,9 +36,21 @@ const urls = [...new Set(candidates.map(value => {
   return url.href
 }))]
 if (!urls.length) throw new Error('IndexNow URL list is empty')
+if (scope) console.log(`IndexNow scope: ${scope.date} (expected ${scope.count} URLs)`)
 if (process.argv.includes('--dry-run')) {
   console.log(`IndexNow dry run: ${urls.length} canonical page URLs prepared; no notification sent`)
   process.exit(0)
+}
+if (scope) {
+  for (const url of urls) {
+    await verifyNotificationPage(url)
+    await delay(350)
+  }
+  if (push) {
+    const meta = await fetch(`${origin}/build-meta.json?commit=${process.env.GITHUB_SHA}`, { signal: AbortSignal.timeout(15_000) })
+    if (!meta.ok || (await meta.json()).commit !== process.env.GITHUB_SHA) throw new Error('Production changed during IndexNow checks')
+  }
+  console.log(`Verified ${urls.length} canonical, indexable pages on production`)
 }
 
 // The existing public ownership-verification key stays inside this process.

@@ -1,6 +1,7 @@
 import { BrandMark, BrandWordmark } from '../src/components/BrandLogo.jsx'
 import EntryLanguageMenu from '../src/components/EntryLanguageMenu.jsx'
 import Icon from '../src/components/Icon.jsx'
+import SeoArticlePage from '../src/components/SeoArticlePage.jsx'
 import SeoCollectionIntro from '../src/components/SeoCollectionIntro.jsx'
 import { createTranslator } from '../src/i18n/translations.js'
 import { breadcrumbCopy } from '../src/seo/breadcrumbs.js'
@@ -17,7 +18,7 @@ function CollectionHeader({ locale, route, t }) {
           <BrandMark /><BrandWordmark />
         </a>
         <nav className="primary-nav" aria-label={t('nav.primary')}>
-          <a className="is-active" href={catalog}>{t('nav.explore')}</a>
+          <a className={route.type === 'collection' ? 'is-active' : undefined} href={catalog}>{t('nav.explore')}</a>
           <a className="nav-finder" href={routePath(locale, { type: 'finder' })}>{t('nav.finder')}</a>
           <a href={routePath(locale, { type: 'guide' })}>{t('nav.learn')}</a>
         </nav>
@@ -28,26 +29,42 @@ function CollectionHeader({ locale, route, t }) {
   )
 }
 
-function CollectionCard({ crosshair, href, displayName, shapeLabel, showCode, t }) {
+function StaticPreview({ crosshair, scale }) {
   const parsed = parseCrosshairCode(crosshair.code, { fallbackColor: crosshair.color })
   return (
-    <article className={`crosshair-card is-comparison${showCode ? ' has-code' : ''}`}>
-      <a className="card-select" href={href}>
+    <svg className="crosshair-canvas" aria-hidden="true">
+      <svg x="50%" y="50%" width="1" height="1" overflow="visible">
+        {crosshairRects(parsed, scale).map(({ opacity, ...rect }, index) => <rect {...rect} fillOpacity={opacity} key={index} />)}
+      </svg>
+    </svg>
+  )
+}
+
+function CollectionCard({ crosshair, href, displayName, shapeLabel, showCode, t }) {
+  const name = displayName || crosshair.name
+  return (
+    <article className={`crosshair-card is-comparison${crosshair.isCute ? ' is-cute' : ''}${showCode ? ' has-code' : ''}`}>
+      <a className="card-select" href={href} aria-label={t('card.test', { name: `${name}, ${shapeLabel}, 1× / 4×` })}>
         <span className="card-preview">
           {[1, 4].map((scale) => <span className="comparison-scale" key={scale}>
             <span className="comparison-sample">
-              <svg className="crosshair-canvas" aria-hidden="true">
-                <svg x="50%" y="50%" width="1" height="1" overflow="visible">
-                  {crosshairRects(parsed, scale).map(({ opacity, ...rect }, index) => <rect {...rect} fillOpacity={opacity} key={index} />)}
-                </svg>
-              </svg>
+              <StaticPreview crosshair={crosshair} scale={scale} />
             </span>
             <span>{scale}×</span>
           </span>)}
         </span>
         <span className="card-info"><span className="card-title">{displayName || crosshair.shortName}</span><span className="comparison-shape">{shapeLabel}</span></span>
       </a>
-      {showCode && <a className="icon-button card-copy" href={href}>{t('modal.test')}</a>}
+      {showCode && (
+        <>
+          <a className="icon-button card-copy" href={href}>{t('modal.test')}</a>
+          <button hidden type="button" className="icon-button card-copy" data-entry-copy={crosshair.id}
+            aria-label={t('card.copy', { name })} data-done={t('card.copied', { name })} data-copied={t('actions.copiedShort')}>
+            <Icon name="copy" size={18} />
+            <span aria-live="polite">{t('actions.copyShort')}</span>
+          </button>
+        </>
+      )}
       <details className="card-code" data-entry-code={crosshair.id}>
         <summary>{t('modal.code')}</summary>
         <code>{crosshair.code}</code>
@@ -56,16 +73,24 @@ function CollectionCard({ crosshair, href, displayName, shapeLabel, showCode, t 
   )
 }
 
-export default function CollectionEntry({ locale, route, items, referenceHtml }) {
+export default function PageEntry({ locale, route, items, referenceHtml, staticMap }) {
+  const article = route.type === 'article'
   const t = createTranslator(locale)
   return (
-    <div className="app-shell" data-locale={locale} data-collection-entry="">
+    <div className="app-shell" data-locale={locale} data-collection-entry={article ? undefined : ''} data-article-entry={article ? '' : undefined}>
       <a className="skip-to-content" href="#top">{t('nav.skip')}</a>
       <CollectionHeader locale={locale} route={route} t={t} />
-      <main id="top" tabIndex={-1}>
-        <SeoCollectionIntro locale={locale} collectionKey={route.collectionKey} crosshairs={items}
-          count={items.length} t={t} Card={CollectionCard} />
-        <div className="collection-reference" dangerouslySetInnerHTML={{ __html: referenceHtml }} />
+      <main id="top" tabIndex={-1} className={article ? 'guide-main' : undefined}>
+        {article ? (
+          <SeoArticlePage locale={locale} articleKey={route.articleKey} crosshairs={items}
+            t={t} Card={CollectionCard} StaticPreview={StaticPreview} staticMap={staticMap} />
+        ) : (
+          <>
+            <SeoCollectionIntro locale={locale} collectionKey={route.collectionKey} crosshairs={items}
+              count={items.length} t={t} Card={CollectionCard} />
+            <div className="collection-reference" dangerouslySetInnerHTML={{ __html: referenceHtml }} />
+          </>
+        )}
       </main>
     </div>
   )

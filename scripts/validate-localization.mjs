@@ -3,7 +3,7 @@ import { createTranslator, crosshairCopy, dictionaries, localizeCrosshair } from
 import { collectionCopy } from '../src/seo/collectionContent.js'
 import { articleCopy } from '../src/seo/articles.js'
 import { importGuideDetails } from '../src/seo/importGuideDetails.js'
-import { articleResourceLabel, toolResourceLabel } from '../src/seo/resourceLabels.js'
+import { articleResourceLabel, guideResourceLabel, toolResourceLabel } from '../src/seo/resourceLabels.js'
 import { seoToolCopy } from '../src/seo/toolContent.js'
 import { SEO_ARTICLE_KEYS, SEO_COLLECTION_KEYS, SEO_TOOL_KEYS } from '../src/seo/routes.js'
 
@@ -27,6 +27,10 @@ for (const locale of locales) {
     if (typeof getPath(dictionaries[locale], path) !== 'string') failures.push(`${locale} is missing ${path}`)
   }
 
+  const { title, titleLead, titleTail } = dictionaries[locale].finder
+  if (!title.startsWith(titleLead) || title.slice(titleLead.length).trim() !== titleTail) {
+    failures.push(`${locale} split finder heading must reproduce the static heading`)
+  }
   const guide = importGuideDetails(locale)
   if (!guide.quickLabel?.trim() || !guide.quickAnswer?.trim()) failures.push(`${locale} import guide needs a complete quick answer`)
   if (!guide.moreTitle || guide.sections?.length < 4 || guide.sections.some((section) => !section.title || !section.body)) failures.push(`${locale} needs at least four complete import guide sections`)
@@ -89,6 +93,12 @@ for (const locale of locales) {
     if (!collection) {
       failures.push(`${locale} is missing SEO collection ${collectionKey}`)
       continue
+    }
+    for (const key of collection.relatedArticleKeys || []) {
+      if (guideResourceLabel(locale, key) !== articleCopy(locale, key).title) failures.push(`${locale} ${collectionKey} guide label differs from ${key}`)
+    }
+    for (const key of collection.relatedToolKeys || []) {
+      if (toolResourceLabel(locale, key) !== seoToolCopy(locale, key).title) failures.push(`${locale} ${collectionKey} tool label differs from ${key}`)
     }
     for (const field of ['label', 'eyebrow', 'title', 'intro', 'gridTitle', 'metaTitle', 'metaDescription']) {
       if (!String(collection[field] || '').trim()) failures.push(`${locale} ${collectionKey} is missing ${field}`)

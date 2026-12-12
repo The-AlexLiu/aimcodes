@@ -25,17 +25,15 @@ function FooterColumn({ label, children }) {
 
   return (
     <section className="site-footer-column">
-      <button
-        className="site-footer-column-toggle"
-        type="button"
-        onClick={() => isMobile && setIsOpen((current) => !current)}
-        aria-expanded={isOpen}
-        aria-disabled={!isMobile}
-        tabIndex={isMobile ? 0 : -1}
-      >
-        <span>{label}</span>
-        <Icon name="chevronDown" size={16} />
-      </button>
+      {isMobile ? (
+        <button className="site-footer-column-toggle" type="button"
+          onClick={() => setIsOpen((current) => !current)} aria-expanded={isOpen}>
+          <span>{label}</span>
+          <Icon name="chevronDown" size={16} />
+        </button>
+      ) : (
+        <div className="site-footer-column-toggle"><span>{label}</span></div>
+      )}
       <nav aria-label={label} hidden={!isOpen}>{children}</nav>
     </section>
   )

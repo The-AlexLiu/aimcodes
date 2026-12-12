@@ -1,7 +1,6 @@
 import SeoTopicLinks from './SeoTopicLinks.jsx'
 import { collectionCopy } from '../seo/collectionContent.js'
-import { guideArticleCopy } from '../seo/articles.js'
-import { seoToolCopy } from '../seo/toolContent.js'
+import { guideResourceLabel, toolResourceLabel } from '../seo/resourceLabels.js'
 import { DISCOVERABLE_COLLECTION_KEYS, routePath } from '../seo/routes.js'
 import { reviewCopy } from '../seo/octoberReviewContent.js'
 
@@ -18,12 +17,12 @@ export default function SeoCollectionDetails({ locale, collectionKey, openQuesti
   const relatedGuides = (content.relatedArticleKeys || []).map((articleKey) => ({
     key: `article-${articleKey}`,
     href: routePath(locale, { type: 'article', articleKey }),
-    label: guideArticleCopy(locale, articleKey).title,
+    label: guideResourceLabel(locale, articleKey),
   }))
   const relatedTools = (content.relatedToolKeys || []).map((toolKey) => ({
     key: `tool-${toolKey}`,
     href: routePath(locale, { type: 'tool', toolKey }),
-    label: seoToolCopy(locale, toolKey).title,
+    label: toolResourceLabel(locale, toolKey),
   }))
   const relatedLabel = {
     en: 'Keep exploring', es: 'Sigue explorando', 'pt-BR': 'Continue explorando', 'zh-CN': '继续试准星', ja: '関連するクロスヘアも見る',

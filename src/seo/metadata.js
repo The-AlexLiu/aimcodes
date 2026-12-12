@@ -148,6 +148,13 @@ export const SEO_ROUTE_UPDATED_AT = Object.freeze({
     ...Object.keys(localeRoutes).flatMap(locale => [`${locale}:tool:decoder`, `${locale}:tool:playbook`]),
   ].map(key => [key, '2026-11-27'])),
   ...Object.fromEntries(Object.keys(localeRoutes).map(locale => [`${locale}:home:`, '2026-12-07'])),
+  ...Object.fromEntries([
+    ...Object.keys(localeRoutes).map(locale => `${locale}:collection:dot`),
+    'en:collection:cute', 'ja:collection:cute', 'en:collection:small', 'en:collection:plus',
+    'en:collection:oneTap', 'en:collection:double',
+    'en:article:notWorking', 'ja:article:makeDot', 'en:article:yellowEnemies',
+    ...Object.keys(localeRoutes).flatMap(locale => [`${locale}:article:colors`, `${locale}:tool:decoder`, `${locale}:finder:`]),
+  ].map(key => [key, '2026-12-13'])),
 })
 
 export function routeContentUpdatedAt(locale, route) {

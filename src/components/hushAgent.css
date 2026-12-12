@@ -292,16 +292,17 @@
 .hush-crosshair-scale { position: absolute; left: 12px; bottom: 12px; color: #fff; background: #10141ce6; padding: 5px 9px; border-radius: 4px; font-size: 12px; }
 .hush-crosshair-zoom { position: absolute; bottom: 10px; right: 10px; min-width: 44px; min-height: 36px; background: #14121deb; border: 1px solid #e99bd7; border-radius: 5px; color: #f5b1e5; cursor: pointer; }
 .hush-crosshair-map-picker { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: #c1bbcb; }
-.hush-crosshair-map-picker select { max-width: 65%; padding: 8px 10px; border-radius: 5px; border: 1px solid #64506b; color: #f5edf7; background: #171722; font: inherit; }
+.hush-crosshair-map-picker select { height: 44px; max-width: 65%; padding: 8px 10px; border-radius: 5px; border: 1px solid #64506b; color: #f5edf7; background: #171722; font: inherit; }
 .hush-crosshair h2 { margin: 10px 0; font-size: clamp(23px, 2.4vw, 30px); }
 .hush-crosshair-copy > p { color: #c6c0d0; font-size: 14px; line-height: 1.8; }
 .hush-crosshair-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .hush-crosshair-actions .hush-primary { border: 0; cursor: pointer; font: inherit; }
 .hush-crosshair-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hush-crosshair-import { margin-top: 18px; color: #bfb4ca; font-size: 13px; }
-.hush-crosshair-import summary { cursor: pointer; }
+.hush-crosshair-import summary { min-height: 36px; padding-block: 9px; cursor: pointer; }
 .hush-crosshair-import p { line-height: 1.8; }
-.hush-crosshair-more { display: inline-block; margin-top: 16px; color: #e99bd7; font-size: 13px; }
+.hush-video-links a { display: inline-flex; align-items: center; min-height: 36px; }
+.hush-crosshair-more { display: inline-flex; align-items: center; min-height: 36px; margin-top: 16px; color: #e99bd7; font-size: 13px; }
 .hush-crosshair :is(button, a, select):focus-visible { outline: 2px solid #f4a9e3; outline-offset: 4px; }
 @media (max-width: 760px) {
   .hush-crosshair { grid-template-columns: 1fr; padding: 18px; gap: 22px; }

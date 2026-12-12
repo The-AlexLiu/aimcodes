@@ -1,6 +1,4 @@
-import { lazy } from 'react'
 import CrosshairCard from './CrosshairCard.jsx'
-import './agentDirectory.css'
 import { guideArticleCopy } from '../seo/articles.js'
 import { collectionCopy } from '../seo/collectionContent.js'
 import { seoToolCopy } from '../seo/toolContent.js'
@@ -9,42 +7,10 @@ import CrosshairStatisticsPanel from './CrosshairStatisticsPanel.jsx'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 import CrosshairColorComparison from './CrosshairColorComparison.jsx'
 
-const agentPages = {
-  yoru: lazy(() => import('./YoruAgentPage.jsx')),
-  sova: lazy(() => import('./SovaAgentPage.jsx')),
-  iso: lazy(() => import('./IsoAgentPage.jsx')),
-  waylay: lazy(() => import('./WaylayAgentPage.jsx')),
-  astra: lazy(() => import('./AstraAgentPage.jsx')),
-  cypher: lazy(() => import('./CypherAgentPage.jsx')),
-  miks: lazy(() => import('./MiksAgentPage.jsx')),
-  harbor: lazy(() => import('./HarborAgentPage.jsx')),
-  deadlock: lazy(() => import('./DeadlockAgentPage.jsx')),
-  veto: lazy(() => import('./VetoAgentPage.jsx')),
-  vyse: lazy(() => import('./VyseAgentPage.jsx')),
-  killjoy: lazy(() => import('./KilljoyAgentPage.jsx')),
-  clove: lazy(() => import('./CloveAgentPage.jsx')),
-  fade: lazy(() => import('./FadeAgentPage.jsx')),
-  tejo: lazy(() => import('./TejoAgentPage.jsx')),
-  gekko: lazy(() => import('./GekkoAgentPage.jsx')),
-  kayo: lazy(() => import('./KayoAgentPage.jsx')),
-  skye: lazy(() => import('./SkyeAgentPage.jsx')),
-  breach: lazy(() => import('./BreachAgentPage.jsx')),
-  neon: lazy(() => import('./NeonAgentPage.jsx')),
-  reyna: lazy(() => import('./ReynaAgentPage.jsx')),
-  jett: lazy(() => import('./JettAgentPage.jsx')),
-  raze: lazy(() => import('./RazeAgentPage.jsx')),
-  chamber: lazy(() => import('./ChamberAgentPage.jsx')),
-  brimstone: lazy(() => import('./BrimstoneAgentPage.jsx')),
-  omen: lazy(() => import('./OmenAgentPage.jsx')),
-  viper: lazy(() => import('./ViperAgentPage.jsx')),
-  phoenix: lazy(() => import('./PhoenixAgentPage.jsx')),
-  sage: lazy(() => import('./SageAgentPage.jsx')),
-  hush: lazy(() => import('./HushAgentPage.jsx')),
-}
-
-export default function SeoArticlePage({ locale, articleKey, crosshairs, onCopy, copiedId, onSelect, t }) {
-  const AgentPage = agentPages[articleKey]
-  if (AgentPage) return <AgentPage locale={locale} onCopy={onCopy} />
+export default function SeoArticlePage({
+  locale, articleKey, crosshairs, onCopy, copiedId, onSelect, t, entryState,
+  Card = CrosshairCard, staticMap, StaticPreview,
+}) {
   const content = guideArticleCopy(locale, articleKey)
   const labels = {
     en: { quick: 'Quick answer', related: 'Related AimCodes guides', import: 'Import and copy crosshair codes', sources: 'Official references', faq: 'Common questions', tryCodes: 'Try working codes', openTool: 'Open the tool' },
@@ -70,54 +36,55 @@ export default function SeoArticlePage({ locale, articleKey, crosshairs, onCopy,
   return (
     <article className="seo-article-page">
       <SeoBreadcrumbs locale={locale} current={content.title} />
-      <header className="seo-article-hero">
+      <div className={featured.length ? 'article-answer has-examples' : 'article-answer'}>
+        <header className="seo-article-hero">
+          <h1>{content.title}</h1>
+          <p>{content.intro}</p>
+        </header>
 
-        <h1>{content.title}</h1>
-        <p>{content.intro}</p>
-      </header>
-
-      <aside className="seo-article-summary">
-        <span>{labels.quick}</span>
-        <div>
-          {content.summaryTitle.trim().toLocaleLowerCase(locale) !== labels.quick.trim().toLocaleLowerCase(locale) && (
-            <h2>{content.summaryTitle}</h2>
-          )}
-          <p>{content.summary}</p>
-          {content.quickLinks && <nav className="seo-article-quick-actions" aria-label={labels.quick}>
-            {content.quickLinks.map((link, index) => <a className={index === 0 ? 'primary-button' : 'secondary-button'} key={link.label} href={link.fragment ? `#${link.fragment}` : routePath(locale, link.route)}>{link.label}</a>)}
-          </nav>}
-          {!content.quickLinks && !featured.length && (quickCollectionKey || quickToolKey) && (
-            <nav className="seo-article-quick-actions" aria-label={labels.quick}>
-              {quickCollectionKey && (
-                <a className="primary-button" href={routePath(locale, { type: 'collection', collectionKey: quickCollectionKey })}>
-                  {labels.tryCodes}
-                </a>
-              )}
-              {quickToolKey && (
-                <a className="secondary-button" href={routePath(locale, { type: 'tool', toolKey: quickToolKey })}>
-                  {labels.openTool}
-                </a>
-              )}
-            </nav>
-          )}
-        </div>
-      </aside>
-
-      {featured.length > 0 && (
-        <section className="article-featured-codes">
-          <h2>{content.featuredCodes.title}</h2>
+        <aside className="seo-article-summary">
+          <span>{labels.quick}</span>
           <div>
-            {featured.map((item) => (
-              <CrosshairCard key={item.id} crosshair={item} showCode
-                href={routePath(locale, { type: 'crosshair', crosshairId: item.id })}
-                copied={copiedId === item.id} onSelect={onSelect} onCopy={onCopy} t={t} />
-            ))}
+            {content.summaryTitle.trim().toLocaleLowerCase(locale) !== labels.quick.trim().toLocaleLowerCase(locale) && (
+              <h2>{content.summaryTitle}</h2>
+            )}
+            <p>{content.summary}</p>
+            {content.quickLinks && <nav className="seo-article-quick-actions" aria-label={labels.quick}>
+              {content.quickLinks.map((link, index) => <a className={index === 0 ? 'primary-button' : 'secondary-button'} key={link.label} href={link.fragment ? `#${link.fragment}` : routePath(locale, link.route)}>{link.label}</a>)}
+            </nav>}
+            {!content.quickLinks && !featured.length && (quickCollectionKey || quickToolKey) && (
+              <nav className="seo-article-quick-actions" aria-label={labels.quick}>
+                {quickCollectionKey && (
+                  <a className="primary-button" href={routePath(locale, { type: 'collection', collectionKey: quickCollectionKey })}>
+                    {labels.tryCodes}
+                  </a>
+                )}
+                {quickToolKey && (
+                  <a className="secondary-button" href={routePath(locale, { type: 'tool', toolKey: quickToolKey })}>
+                    {labels.openTool}
+                  </a>
+                )}
+              </nav>
+            )}
           </div>
-        </section>
-      )}
+        </aside>
+
+        {featured.length > 0 && (
+          <section className="article-featured-codes collection-code-picks">
+            <h2>{content.featuredCodes.title}</h2>
+            <div>
+              {featured.map((item) => (
+                <Card key={item.id} crosshair={item} showCode shapeLabel={item.color.toUpperCase()} codeOpen={entryState?.codes.has(item.id)}
+                  href={routePath(locale, { type: 'crosshair', crosshairId: item.id })}
+                  copied={copiedId === item.id} onSelect={onSelect} onCopy={onCopy} t={t} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
 
       {articleKey === 'statistics' && <CrosshairStatisticsPanel locale={locale} />}
-      {content.colorComparison && <CrosshairColorComparison locale={locale} comparison={content.colorComparison}
+      {content.colorComparison && <CrosshairColorComparison locale={locale} comparison={content.colorComparison} staticMap={staticMap} StaticPreview={StaticPreview}
         crosshair={crosshairs.find((item) => item.id === content.colorComparison.crosshairId)} />}
 
       <div className="seo-article-sections">
@@ -161,7 +128,7 @@ export default function SeoArticlePage({ locale, articleKey, crosshairs, onCopy,
         <span>{labels.faq}</span>
         <div>
           {content.faq.map(([question, answer]) => (
-            <details key={question}>
+            <details key={question} open={entryState?.summaries.has(question) || undefined}>
               <summary>{question}</summary>
               <p>{answer}</p>
             </details>

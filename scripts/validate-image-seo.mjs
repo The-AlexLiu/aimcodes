@@ -42,6 +42,13 @@ for (const crosshair of imageCrosshairs) {
   await validateImage(resolve(publicRoot, `images/og/crosshairs/${slug}.jpg`), { width: 1200, height: 630, format: 'jpeg' })
 }
 
+// Check the deployed artifacts for every routable detail, including supplemental profiles.
+for (const { id } of catalogCrosshairs) {
+  const slug = crosshairSlug(id)
+  await validateImage(resolve(distRoot, `images/crosshairs/${slug}.webp`), { width: 1080, height: 1080, format: 'webp' })
+  await validateImage(resolve(distRoot, `images/og/crosshairs/${slug}.jpg`), { width: 1200, height: 630, format: 'jpeg' })
+}
+
 for (const collection of Object.values(crosshairCollections)) {
   await validateImage(resolve(publicRoot, `images/og/collections/${collection.slug}.jpg`), { width: 1200, height: 630, format: 'jpeg' })
 }
@@ -135,4 +142,4 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`Validated ${imageCrosshairs.length} indexable standalone images, ${imageCrosshairs.length + crosshairCollectionKeys.length} required OG images, ${expectedSitemapCount} localized image sitemap pages, and ${expectedSitemapImageCount} image references.`)
+console.log(`Validated ${catalogCrosshairs.length} deployed preview pairs, ${imageCrosshairs.length} indexable standalone images, ${imageCrosshairs.length + crosshairCollectionKeys.length} required OG images, ${expectedSitemapCount} localized image sitemap pages, and ${expectedSitemapImageCount} image references.`)

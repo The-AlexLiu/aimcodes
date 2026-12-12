@@ -14,9 +14,17 @@ function sameLineSet(left, right) {
     && closeEnough(left.offset, right.offset)
 }
 
+// Expansion compares each candidate with many of the same profiles. Parse
+// each object once, without keeping rejected candidates alive.
+const shapeCache = new WeakMap()
+
 function visibleSettings(item) {
   try {
-    return parseCrosshairCode(item.code, { fallbackColor: item.color }).settings
+    const cached = shapeCache.get(item)
+    if (cached && cached.code === item.code && cached.color === item.color) return cached.settings
+    const settings = parseCrosshairCode(item.code, { fallbackColor: item.color }).settings
+    shapeCache.set(item, { code: item.code, color: item.color, settings })
+    return settings
   } catch {
     return null
   }
