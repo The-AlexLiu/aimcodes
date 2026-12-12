@@ -12,6 +12,11 @@ export default defineConfig({
         codeSplitting: {
           // Keep shared core data separate from route-specific editorial text.
           groups: [{
+            // The generator imports every theme. Serve its 30 tiny presets in a single request.
+            name: 'agent-presets',
+            test: /\/src\/data\/\w+Crosshair\.js$/,
+            includeDependenciesRecursively: false,
+          }, {
             name: 'collection-editorial',
             test: /\/src\/(seo\/(collectionContent|demandCollectionContent|growthCollectionContent|nextCollectionContent|searchIntentCollections|searchOpportunityContent)\.js|components\/SeoTopicLinks\.jsx)$/,
             includeDependenciesRecursively: false,

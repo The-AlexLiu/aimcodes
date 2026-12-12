@@ -1,7 +1,7 @@
 export const CLARITY_PROJECT_ID = 'yuxaq5sl26'
 
 const LIVE_HOSTS = new Set(['aimcodes.com', 'www.aimcodes.com'])
-const QA_STORAGE_KEY = 'aimcodes-analytics-qa-v1'
+export const QA_STORAGE_KEY = 'aimcodes-analytics-qa-v1'
 const EXCLUSION_STORAGE_KEY = 'aimcodes-analytics-excluded-v1'
 
 // Keep recordings out of previews, QA sessions, and opted-out browsers.

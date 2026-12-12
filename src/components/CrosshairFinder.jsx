@@ -24,7 +24,9 @@ import {
 } from '../utils/aimProfile.js'
 import { getAimProfileCopy } from '../i18n/aimProfileCopy.js'
 import { readCheckoutDraft, saveCheckoutDraft, clearCheckoutDraft } from '../utils/checkoutDraft.js'
-import FreeCrosshairNextStep from './FreeCrosshairNextStep.jsx'
+import CrosshairCanvas from './CrosshairCanvas.jsx'
+import { freeSiteCopy } from '../i18n/freeSiteCopy.js'
+import { routePath } from '../seo/routes.js'
 
 const WAIT_MIN_MS = 1400
 const WAIT_VARIANCE_MS = 1700
@@ -223,7 +225,35 @@ function AimProfilePanel({ summary, onClear, locale, t }) {
   )
 }
 
-export default function CrosshairFinder({ locale, onExit, onFocusChange, t }) {
+function FinderPick({ locale, item, onCopy, onSelect, copiedId, t }) {
+  const catalog = <a className="finder-pick-browse" href={routePath(locale, { type: 'catalog' })}>{freeSiteCopy(locale).browse} →</a>
+  if (!item) return catalog
+
+  return (
+    <section className="finder-pick" aria-labelledby="finder-pick-title">
+      <div className="finder-pick-preview">
+        <CrosshairCanvas crosshair={item} scale={3} label={item.name} />
+        <span>3×</span>
+      </div>
+      <div className="finder-pick-content">
+        <span>{t('finder.recommended')}</span>
+        <h2 id="finder-pick-title">{item.name}</h2>
+        <p>{item.description}</p>
+        <div className="finder-pick-actions">
+          <a className="primary-button" href={routePath(locale, { type: 'crosshair', crosshairId: item.id })}
+            onClick={() => onSelect(item, 'finder_result')}>{t('workspace.label')}</a>
+          <button type="button" className="secondary-button" onClick={() => onCopy(item, { interactionSource: 'finder_result' })}>
+            <Icon name={copiedId === item.id ? 'check' : 'copy'} size={18} />
+            {t(copiedId === item.id ? 'actions.copied' : 'actions.copy')}
+          </button>
+          {catalog}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function CrosshairFinder({ locale, crosshairs, onCopy, onSelect, copiedId, onExit, onFocusChange, t }) {
   const [restoredDraft] = useState(() => new URLSearchParams(window.location.search).has('challenge') ? null : readCheckoutDraft())
   const [phase, setPhase] = useState(restoredDraft ? 'result' : 'intro')
   const [roundTimes, setRoundTimes] = useState(restoredDraft?.rounds || [])
@@ -833,6 +863,7 @@ export default function CrosshairFinder({ locale, onExit, onFocusChange, t }) {
     })
   }
 
+  const titleLead = t('finder.titleLead')
   const phaseTitle = phase === 'intro'
     ? t('finder.introTitle')
       : phase === 'waiting'
@@ -970,7 +1001,8 @@ export default function CrosshairFinder({ locale, onExit, onFocusChange, t }) {
           <span>{roundTimes.map((time) => `${time} ${t('finder.millisecondsShort')}`).join(' / ')}</span>
         </div>
 
-        <FreeCrosshairNextStep locale={locale} />
+        <FinderPick locale={locale} item={crosshairs.find(item => item.id === result.id)}
+          onSelect={onSelect} onCopy={onCopy} copiedId={copiedId} t={t} />
 
         <details className="finder-run-details">
           <summary className="finder-run-details-heading">
@@ -1065,7 +1097,13 @@ export default function CrosshairFinder({ locale, onExit, onFocusChange, t }) {
   return (
     <section className="finder finder-test" data-phase={phase} aria-labelledby="finder-title">
       <div className="finder-heading">
-        <div><h1 id="finder-title"><span className="finder-title-line">{t('finder.titleLead')}</span><span className="finder-title-line">{t('finder.titleTail')}</span></h1><p>{t('finder.subtitle')}</p></div>
+        <div>
+          <h1 id="finder-title">
+            <span className="finder-title-line">{titleLead}</span>
+            <span className="finder-title-line">{t('finder.title').slice(titleLead.length)}</span>
+          </h1>
+          <p>{t('finder.subtitle')}</p>
+        </div>
         <button className="finder-secondary-button finder-exit-button" type="button" onClick={exitFinder}><Icon name="exit" size={17} />{t('finder.exit')}</button>
       </div>
 

@@ -114,6 +114,7 @@ const guideData = Object.freeze({
 const japaneseShapeGuides = {
   makeDot: {
     recommendedCrosshairIds: ['needle-cyan', 'demon1', 'cortezia', 'tap-dot-apex'],
+    quickLinks: [{ label: 'ドットのコードを見比べる', route: { type: 'collection', collectionKey: 'dot' } }],
     featuredCodes: { title: 'シアンの小さい点と輪郭付きの白い点', ids: ['needle-cyan', 'demon1'] },
     faq: [['センタードットをオンにしても十字になるのはなぜ？', 'インナーラインやアウターラインもオンになっていると、点の周りに線が残ります。ドットだけにするには両方オフにします。'], ['点だけのコードと小さい十字はどう見分ける？', '詳細ページで内線と外線を確認できます。上の2つはどちらも線がオフです。下のTap Dot Apexは短い内線も使う小さな十字です。']],
     metaDescription: 'VALORANTで点クロスヘアを作る設定とコピー用コード。シアンのサイズ1と輪郭付きの白いサイズ2を比較し、内線・外線を消して点だけにできます。',

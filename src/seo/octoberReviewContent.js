@@ -7,7 +7,7 @@ export const octoberReviewCopy = {
   en: {
     catalog: { eyebrow: 'SEARCH · PREVIEW · COPY', title: 'VALORANT Crosshair Database & Codes', intro: `Search ${distinctCatalogCrosshairs.length} crosshair styles by player, shape or color. Open a match to see it on a map, or copy its code straight from the results.`, metaTitle: `VALORANT Crosshair Database – ${distinctCatalogCrosshairs.length} Styles & Codes | AimCodes`, metaDescription: 'Find a dot, ring, small cross or player setup in the VALORANT crosshair database. Search by name or color, preview on a map and copy the full profile code.', help: 'Find a shape or build your own', helpBody: 'Try a player name such as aspas, a color such as cyan, or a style such as dot. The database includes player-source snapshots and AimCodes originals; a player label does not guarantee today’s settings.', links: ['Pick a starting code', 'Build a crosshair', 'Import a profile code'] },
     best: { title: 'Choose a starting shape', intro: 'Start with a dot, an open cross or a closed center. Compare the same map and color before changing more settings.', picks: [['tenz', 'TenZ · open cross', 'Short lines with room to see the target in the center.'], ['demon1', 'Demon1 · dot', 'One center mark; check whether you can still find it on bright walls.'], ['aspas-dot', 'aspas · closed cross', 'Short connected lines when an isolated dot is easy to lose.']], metaTitle: 'Best VALORANT Crosshair Codes to Preview & Copy | AimCodes', metaDescription: 'Choose a VALORANT crosshair code from dots, open crosses and compact player setups. Preview the same map, compare colors and copy a profile.', database: 'Search the full crosshair database' },
-    colors: { title: 'Best VALORANT Crosshair Color: Compare Cyan, Green & White', intro: 'Keep one shape and compare cyan, green and white on the same map. Choose the color you can find quickly, then check it against your in-game enemy outline.', metaTitle: 'Best VALORANT Crosshair Colors and Hex Codes | AimCodes', metaDescription: 'Try cyan (00FFFF), green (00FF00) and white (FFFFFF) on the same map. See where to enter a custom hex color and how to keep a small crosshair visible.', section: 'Crosshair color and enemy outline are separate settings', paragraphs: ['A crosshair profile changes your aiming mark. It does not set the color of enemy outlines. Keep those two colors distinct when you test visibility.', 'For a white crosshair, also compare a thin outline in game. A browser map preview helps shortlist colors; it does not prove better accuracy or identical visibility on your monitor.'], compareTitle: 'One shape, three colors', compareBody: 'These previews keep the TenZ shape, scale and outline settings unchanged. Switch the map for all three, then open your preferred color to copy its code.', names: ['Cyan', 'Green', 'White'], open: 'Try this color', map: 'Comparison map' },
+    colors: { title: 'Best VALORANT Crosshair Color: Compare Cyan, Green & White', intro: 'Keep one shape and compare cyan, green and white on the same map. Choose the color you can find quickly, then check it against your in-game enemy outline.', metaTitle: 'Best VALORANT Crosshair Colors and Hex Codes | AimCodes', metaDescription: 'Try cyan (00FFFF), green (00FF00) and white (FFFFFF) on the same map. See where to enter a custom hex color and how to keep a small crosshair visible.', section: 'Crosshair color and enemy outline are separate settings', paragraphs: ['A crosshair profile changes your aiming mark. It does not set the color of enemy outlines. Keep those two colors distinct when you test visibility.', 'For a white crosshair, also compare a thin outline in game. A browser map preview helps shortlist colors; it does not prove better accuracy or identical visibility on your monitor.'], compareTitle: 'One shape, three colors', compareBody: 'These previews keep the TenZ shape, scale and outline settings unchanged. Switch maps to compare all three against the same background.', names: ['Cyan', 'Green', 'White'], open: 'Try this color', map: 'Comparison map' },
     profile: { title: 'What is a crosshair profile code?', body: 'It is the complete settings string, including its separators—not a player name or a color value. Copy the whole profile with the copy button. Use the decoder to inspect it, then import it into the game; browser parsing alone does not confirm current game compatibility.' },
     sourceDate: 'Source snapshot checked', sourceNote: 'A dated snapshot, not a claim about the player’s current setup.', toolLinks: ['Search existing codes', 'Import the finished profile', 'Read the crosshair settings'], guideLinks: ['Inspect a profile code', 'Fix an import error'], circleSettings: 'Make your own circle',
   },
@@ -68,6 +68,14 @@ export function enrichReviewCollection(locale, key, content) {
   return content
 }
 
+const colorInput = {
+  en: { action: 'Copy HEX', manual: 'Select the six digits to copy manually.', tip: 'For a custom color in VALORANT, enter the six digits without the #. To copy the full profile, open the color on the map.' },
+  es: { action: 'Copiar HEX', manual: 'Selecciona los seis dígitos para copiarlos.', tip: 'Para usar un color personalizado en VALORANT, introduce los seis dígitos sin el signo #. Abre el color en el mapa para copiar el perfil completo.' },
+  'pt-BR': { action: 'Copiar HEX', manual: 'Selecione os seis dígitos para copiar.', tip: 'Para usar uma cor personalizada no VALORANT, digite os seis caracteres sem o #. Abra a cor no mapa para copiar o perfil completo.' },
+  'zh-CN': { action: '复制色值', manual: '请选择六位色值手动复制。', tip: '在游戏里选自定义颜色，填入六位色值，不用输入 #。需要整套准星代码时，点开下方对应的颜色预览。' },
+  ja: { action: '色コードをコピー', manual: '6桁の値を選択してコピーしてください。', tip: 'ゲーム内でカスタムカラーを選び、#を除いた6桁を入力します。プロファイル全体のコードは、試したい色のプレビューを開くとコピーできます。' },
+}
+
 export function enrichReviewArticle(locale, key, content) {
   const yellowEnemies = key === 'yellowEnemies' && locale === 'en'
   if (key !== 'colors' && !yellowEnemies) return content
@@ -75,9 +83,10 @@ export function enrichReviewArticle(locale, key, content) {
   const keys = yellowEnemies ? ['cyan', 'pink', 'white'] : ['cyan', 'green', 'white']
   const names = yellowEnemies ? ['Cyan', 'Magenta', 'White'] : copy.names
   const colorComparison = {
+    input: colorInput[locale] || colorInput.en,
     crosshairId: yellowEnemies ? 'wide-axis-bolt' : 'tenz',
     title: yellowEnemies ? 'Compare three colors with a thin outline' : copy.compareTitle,
-    body: yellowEnemies ? 'Each preview uses Wide Axis Bolt on the same map, with a dark outline at thickness 1. Open a color to copy its code, then try it against yellow enemy outlines in VALORANT.' : copy.compareBody,
+    body: yellowEnemies ? 'Each preview uses Wide Axis Bolt on the same map, with a dark outline at thickness 1. These maps show the background only. Check the color against yellow enemy outlines in VALORANT.' : copy.compareBody,
     mapLabel: copy.map,
     openLabel: copy.open,
     variants: keys.map((key, index) => ({

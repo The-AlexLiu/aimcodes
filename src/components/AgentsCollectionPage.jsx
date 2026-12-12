@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { agentDirectory, agentDirectoryName, filterAgents } from '../data/agentsCollectionData.js'
+import { agentDirectory, agentDirectoryName, filterAgents, spotlightAgents } from '../data/agentsCollectionData.js'
 import { agentsCopy } from '../seo/agentsCollectionContent.js'
 import { routePath } from '../seo/routes.js'
 import CrosshairCanvas from './CrosshairCanvas.jsx'
@@ -8,15 +8,14 @@ import './agentsCollection.css'
 
 export default function AgentsCollectionPage({ locale }) {
   const copy = agentsCopy(locale)
-  const [selectedId, setSelectedId] = useState('jett')
+  const [selectedId, setSelectedId] = useState(spotlightAgents[0].id)
   const [query, setQuery] = useState('')
   const [role, setRole] = useState('all')
-  const selected = agentDirectory.find(agent => agent.id === selectedId)
+  const selected = spotlightAgents.find(agent => agent.id === selectedId)
   const selectedCopy = selected.copy(locale)
   const selectedName = agentDirectoryName(selected, locale)
   const selectedPath = routePath(locale, { type: 'article', articleKey: selected.id })
   const filtered = filterAgents(query, role, locale)
-  const featured = ['jett', 'sage', 'omen', 'phoenix', 'hush'].map(id => agentDirectory.find(agent => agent.id === id))
 
   return <article className="agents-page">
     <SeoBreadcrumbs locale={locale} current={copy.directory} />
@@ -32,7 +31,7 @@ export default function AgentsCollectionPage({ locale }) {
         <div className="agents-stage-actions"><a className="agents-primary" href={selectedPath}>{copy.view} <span aria-hidden="true">↗</span></a><a className="agents-secondary" href={`${selectedPath}#${selected.id}-crosshair-title`}>{copy.crosshair} <span aria-hidden="true">↗</span></a></div>
       </div>
       <div className="agents-stage-crosshair"><CrosshairCanvas crosshair={selected.crosshair} scale={3} label={copy.signature} /><span>{copy.signature}</span></div>
-      <div className="agents-featured" aria-label={copy.preview}>{featured.map(agent => <button key={agent.id} type="button" aria-pressed={selectedId === agent.id} onClick={() => setSelectedId(agent.id)} style={{ '--agent-accent': agent.crosshair.color }}><img src={agent.asset} alt="" width="48" height="48" /><span>{agentDirectoryName(agent, locale)}</span></button>)}</div>
+      <div className="agents-featured" aria-label={copy.preview}>{spotlightAgents.map(agent => <button key={agent.id} type="button" aria-pressed={selectedId === agent.id} onClick={() => setSelectedId(agent.id)} style={{ '--agent-accent': agent.crosshair.color }}><img src={agent.asset} alt="" width="48" height="48" /><span>{agentDirectoryName(agent, locale)}</span></button>)}</div>
     </section>
     <section className="agents-directory" aria-labelledby="agents-roster-title">
       <div className="agents-directory-heading"><h2 id="agents-roster-title">{copy.directory}<span>{String(agentDirectory.length).padStart(2, '0')}</span></h2><label className="agents-search"><span aria-hidden="true">⌕</span><input id="agent-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={copy.search} aria-label={copy.search} /></label></div>

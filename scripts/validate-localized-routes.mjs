@@ -1,9 +1,12 @@
+import worker from '../cloudflare/worker.mjs'
+import { agentDirectory } from '../src/data/agentDirectory.js'
+import { spotlightAgents } from '../src/data/agentsCollectionData.js'
 import { access, readFile, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { localeRoutes, normalizeLocale } from '../src/i18n/localeRoutes.js'
 import { routeMetadata } from '../src/seo/metadata.js'
-import { isIndexableRoute, parseSeoRoute, routePath, SEO_ARTICLE_KEYS, SEO_COLLECTION_KEYS, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
+import { isIndexableRoute, parseSeoRoute, routePath, SEO_ARTICLE_KEYS, SEO_COLLECTION_KEYS, SEO_TOOL_KEYS, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
@@ -19,6 +22,7 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
     { type: 'guide' },
     ...SEO_COLLECTION_KEYS.map((collectionKey) => ({ type: 'collection', collectionKey })),
     ...SEO_ARTICLE_KEYS.map((articleKey) => ({ type: 'article', articleKey })),
+    ...SEO_TOOL_KEYS.map((toolKey) => ({ type: 'tool', toolKey })),
     ...TRUST_PAGE_KEYS.map((pageKey) => ({ type: 'trust', pageKey })),
   ]
   for (const route of cases) {
@@ -47,15 +51,31 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
       const head = html.slice(0, html.indexOf('</head>'))
       const heroPreloads = [...head.matchAll(/<link\b[^>]*\brel="preload"[^>]*>/gi)]
         .map(([tag]) => tag).filter((tag) => /\bas="image"/.test(tag))
-      if (route.type === 'collection') {
+      const hasHero = ['collection', 'home', 'catalog'].includes(route.type)
+      if (hasHero) {
         const hero = route.collectionKey === 'funny' ? '/images/home/funny-crosshair-lab-v1.webp' : '/images/hero/aimcodes-training-range-v2.webp'
         if (heroPreloads.length !== 1 || !heroPreloads[0].includes(`href="${hero}"`) || !heroPreloads[0].includes('fetchpriority="high"')) {
           errors.push(`${path}: expected one high-priority preload for ${hero}`)
         }
+      } else if (route.type === 'agents' || (route.type === 'article' && agentDirectory.some(agent => agent.id === route.articleKey))) {
+        const art = route.type === 'agents' ? spotlightAgents[0].image : html.match(/<noscript><img class="seo-static-hero-image" src="([^"]+)"/)?.[1]
+        if (!art || heroPreloads.length !== 1 || !heroPreloads[0].includes(`href="${art}"`) || !heroPreloads[0].includes('fetchpriority="high"')) {
+          errors.push(`${path}: missing or mismatched agent art preload`)
+        }
+      } else if (route.toolKey === 'decoder') {
+        if (heroPreloads.length !== 1 || !/href="\/assets\/ascent-[^"]+\.jpg"/.test(heroPreloads[0])) errors.push(`${path}: missing decoder map preload`)
+      } else if (heroPreloads.length) errors.push(`${path}: unexpected image preload`)
+      if (route.type === 'article' && !agentDirectory.some(agent => agent.id === route.articleKey)) {
+        if (!html.includes('data-article-entry') || !html.includes('class="seo-article-summary"') || html.includes('<main class="seo-static-shell">')) {
+          errors.push(`${path}: missing immediately visible guide and quick answer`)
+        }
+      } else if (route.type === 'collection') {
         if (!html.includes('data-collection-entry') || html.includes('<main class="seo-static-shell">')) errors.push(`${path}: missing immediately visible collection entry`)
       } else {
-        if (heroPreloads.some((tag) => /aimcodes-training-range-v2\.webp|funny-crosshair-lab-v1\.webp/.test(tag))) errors.push(`${path}: unexpected collection hero preload`)
-        if (!html.includes('<noscript><style>.seo-static-shell{visibility:visible;animation:none}</style></noscript>')) errors.push(`${path}: missing no-script fallback`)
+        if (!html.includes('<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>')) errors.push(`${path}: missing no-script fallback`)
+      }
+      if (route.type === 'article' && agentDirectory.some(agent => agent.id === route.articleKey)) {
+        if (!html.includes('<video loading="lazy"') || /<video (?!loading="lazy")/.test(html)) errors.push(`${path}: agent fallback video loading policy missing`)
       }
       if (indexed && !html.includes('hreflang="x-default"')) errors.push(`${path}: missing hreflang="x-default"`)
       if (!indexed && html.includes('hreflang="x-default"')) errors.push(`${path}: noindex page must not declare x-default`)
@@ -67,6 +87,36 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
 
 if (normalizeLocale('zh-Hans') !== 'zh-CN') errors.push('zh-Hans alias did not resolve to zh-CN')
 if (normalizeLocale('ja-JP') !== 'ja') errors.push('ja-JP alias did not resolve to ja')
+
+for (const host of ['aimcodes.com', 'www.aimcodes.com', 'preview.workers.dev']) {
+  for (const path of ['/en/reaction-test/', '/en/reaction-test']) {
+    const search = '?utm_source=archive&qa=1'
+    const response = await worker.fetch(new Request(`https://${host}${path}${search}`), {})
+    const origin = host === 'www.aimcodes.com' ? 'aimcodes.com' : host
+    const expected = `https://${origin}${routePath('en', { type: 'finder' })}${search}`
+    if (response.status !== 301 || response.headers.get('location') !== expected) errors.push(`${host}${path}: legacy test redirect does not preserve the query or canonical host`)
+    if (host === 'preview.workers.dev' && !response.headers.get('X-Robots-Tag')?.includes('noindex')) errors.push('indexable preview redirect')
+  }
+}
+
+for (const [source, target] of [
+  ['http://aimcodes.com/', '/'],
+  ['http://aimcodes.com/en/', '/en/'],
+  ['http://www.aimcodes.com/ja/cute-crosshairs/?qa=1', '/ja/cute-crosshairs/?qa=1'],
+  ['http://www.aimcodes.com/en/reaction-test/?qa=1', '/en/reaction-time-test/?qa=1'],
+  ['http://aimcodes.com/ja/meme-crosshairs/', '/ja/funny-crosshairs/'],
+  ['http://www.aimcodes.com/es/recover-aim-pack/?t=example', '/es/crosshairs/'],
+  ['https://www.aimcodes.com/zh-cn/my-aim-pack/?t=example', '/zh-cn/crosshairs/'],
+]) {
+  for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request(source, { method }), {})
+    if (response.status !== 301 || response.headers.get('location') !== `https://aimcodes.com${target}`) {
+      errors.push(`${method} ${source}: expected a single permanent redirect to the HTTPS destination`)
+    }
+  }
+}
+const api = await worker.fetch(new Request('http://aimcodes.com/api/unknown'), {})
+if (api.status !== 410 || api.headers.has('location')) errors.push('retired API must not redirect')
 
 const netlifyConfig = await readFile(resolve(projectRoot, 'netlify.toml'), 'utf8')
 const expectedLanguageRedirects = [

@@ -1,4 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import LazySection from './components/LazySection.jsx'
+import CodeDialog from './components/CodeDialog.jsx'
 import CatalogSearch from './components/CatalogSearch.jsx'
 import CrosshairCollectionSection from './components/CrosshairCollectionSection.jsx'
 import CrosshairPreviewWorkspace from './components/CrosshairPreviewWorkspace.jsx'
@@ -25,7 +27,6 @@ const CATALOG_SESSION_KEY = 'aimcodes-catalog-session-v1'
 const CATALOG_PAGE_SIZE = 48
 const MAIN_PREVIEW_SCALE = 2.25
 
-const CodeDialog = lazy(() => import('./components/CodeDialog.jsx'))
 const CrosshairShareDialog = lazy(() => import('./components/CrosshairShareDialog.jsx'))
 const CrosshairFinder = lazy(() => import('./components/CrosshairFinder.jsx'))
 const CrosshairSeoDetails = lazy(() => import('./components/CrosshairSeoDetails.jsx'))
@@ -34,7 +35,7 @@ const ValorantPlaybookPage = lazy(() => import('./components/ValorantPlaybookPag
 const AgentsCollectionPage = lazy(() => import('./components/AgentsCollectionPage.jsx'))
 const HomeResourceDirectory = lazy(() => import('./components/HomeResourceDirectory.jsx'))
 const ImportGuide = lazy(() => import('./components/ImportGuide.jsx'))
-const SeoArticlePage = lazy(() => import('./components/SeoArticlePage.jsx'))
+const LazyArticleRoute = lazy(() => import('./components/ArticleRoute.jsx'))
 const LazyCollectionIntro = lazy(() => import('./components/SeoCollectionIntro.jsx'))
 const SeoCollectionDetails = lazy(() => import('./components/SeoCollectionDetails.jsx'))
 const PublisherValueSection = lazy(() => import('./components/PublisherValueSection.jsx'))
@@ -94,7 +95,7 @@ function RouteLoading({ label }) {
   )
 }
 
-export default function App({ CollectionIntro = LazyCollectionIntro, entryState }) {
+export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage = LazyArticleRoute, entryState }) {
   const initialParams = useMemo(() => new URLSearchParams(window.location.search), [])
   const route = useMemo(() => parseSeoRoute(window.location.pathname), [])
   const catalogSession = useMemo(() => route.type === 'catalog' ? readCatalogSession() : {}, [route.type])
@@ -153,7 +154,11 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
     : null
 
   useEffect(() => {
-    localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentIds))
+    try {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentIds))
+    } catch {
+      // The current list still works in memory when storage is blocked or full.
+    }
   }, [recentIds])
 
   useEffect(() => {
@@ -230,21 +235,39 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
     toastTimer.current = window.setTimeout(() => setToast(null), 2400)
   }
 
+  const reportCopy = (item, source, remaining = 1800) => {
+    trackEvent('crosshair_code_copy', {
+      crosshair_id: item.id,
+      crosshair_name: item.shortName,
+      crosshair_category: item.category,
+      interaction_source: source,
+    })
+    if (remaining <= 0) return
+    setCopiedId(item.id)
+    if (copiedTimer.current) window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => setCopiedId(null), remaining)
+    notify(t('toast.copied', { name: item.shortName }))
+  }
+
+  // Consume each early clipboard result once, even in Strict Mode. Never write twice.
+  const finishEntryCopy = useEffectEvent(({ id, time }, success) => {
+    const item = allSourceCrosshairs.find(item => item.id === id)
+    if (!item) return
+    if (success) reportCopy(item, 'catalog_card', 1800 - (Date.now() - time))
+    else if (!entryState.codes.has(id)) setCodeDialogItem(item)
+  })
+
+  useEffect(() => {
+    for (const copy of entryState?.copies.splice(0) || []) {
+      copy.result.then(success => finishEntryCopy(copy, success))
+    }
+  }, [entryState])
+
   const copyCrosshair = async (item, options = {}) => {
     let copied = false
     try {
       await copyText(item.code)
-      setCopiedId(item.id)
-      if (copiedTimer.current) window.clearTimeout(copiedTimer.current)
-      copiedTimer.current = window.setTimeout(() => setCopiedId(null), 1800)
-      notify(t('toast.copied', { name: item.shortName }))
-      trackEvent('crosshair_code_copy', {
-        crosshair_id: item.id,
-        crosshair_name: item.shortName,
-        crosshair_category: item.category,
-        interaction_source: options.interactionSource || 'explore_preview',
-      })
-
+      reportCopy(item, options.interactionSource || 'explore_preview')
       copied = true
     } catch {
       setCodeDialogItem(item)
@@ -270,7 +293,9 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
     }
   }
 
-  const openCrosshairShare = () => {
+  const openCrosshairShare = (event) => {
+    // WebKit leaves mouse focus on the previous control. Restore the actual opener on close.
+    event.currentTarget.focus({ preventScroll: true })
     setCrosshairShareStatus('idle')
     setShowCrosshairShareDialog(true)
     trackEvent('share_sheet_open', {
@@ -479,27 +504,27 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
             <a className="primary-button" href={routePath(language, { type: 'catalog' })}>{seoCopy(language).notFound.action}</a>
           </section>
         ) : route.type === 'agents' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><AgentsCollectionPage locale={language} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><AgentsCollectionPage locale={language} /></LazySection>
         ) : route.type === 'players' ? (
           <RouteLoading label={t('loading.route')} />
         ) : route.type === 'guide' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><ImportGuide locale={language} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><ImportGuide locale={language} /></LazySection>
         ) : route.type === 'article' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><SeoArticlePage copiedId={copiedId} onSelect={selectCrosshair} t={t} locale={language} articleKey={route.articleKey} crosshairs={allCrosshairs} onCopy={copyCrosshair} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><ArticlePage entryState={entryState} copiedId={copiedId} onSelect={selectCrosshair} t={t} locale={language} articleKey={route.articleKey} crosshairs={allCrosshairs} onCopy={copyCrosshair} /></LazySection>
         ) : route.type === 'tool' && route.toolKey === 'playbook' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><ValorantPlaybookPage locale={language} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><ValorantPlaybookPage locale={language} /></LazySection>
         ) : route.type === 'tool' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><CrosshairToolsPage locale={language} toolKey={route.toolKey} crosshairs={allCrosshairs} onCopy={copyCrosshair} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairToolsPage locale={language} toolKey={route.toolKey} crosshairs={allCrosshairs} onCopy={copyCrosshair} /></LazySection>
         ) : route.type === 'paid' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><FreeCrosshairNextStep locale={language} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><FreeCrosshairNextStep locale={language} /></LazySection>
         ) : route.type === 'trust' ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><TrustPage locale={language} pageKey={route.pageKey} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><TrustPage locale={language} pageKey={route.pageKey} /></LazySection>
         ) : showFinder ? (
-          <Suspense fallback={<RouteLoading label={t('loading.route')} />}><CrosshairFinder crosshairs={allSourceCrosshairs} locale={language} onExit={exitFinder} onCopy={copyCrosshair} onFocusChange={handleFinderFocusChange} t={t} /></Suspense>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairFinder crosshairs={allSourceCrosshairs} copiedId={copiedId} onSelect={selectCrosshair} locale={language} onExit={exitFinder} onCopy={copyCrosshair} onFocusChange={handleFinderFocusChange} t={t} /></LazySection>
         ) : (
           <>
         {(route.type === 'home' || route.type === 'catalog') && <SeoPageIntro locale={language} type={route.type} t={t} />}
-        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><CollectionIntro entryState={entryState} count={displayedCrosshairs.length} onSelect={selectCrosshair} locale={language} collectionKey={route.collectionKey} crosshairs={allSourceCrosshairs} copiedId={copiedId} onCopy={copyCrosshair} t={t} /></Suspense>}
+        {route.type === 'collection' && <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CollectionIntro entryState={entryState} count={displayedCrosshairs.length} onSelect={selectCrosshair} locale={language} collectionKey={route.collectionKey} crosshairs={allSourceCrosshairs} copiedId={copiedId} onCopy={copyCrosshair} t={t} /></LazySection>}
 
         {route.type === 'catalog' && (
           <CatalogSearch
@@ -552,7 +577,7 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
 
         {route.type === 'crosshair' && (
           <>
-            <Suspense fallback={<RouteLoading label={t('loading.route')} />}><CrosshairSeoDetails crosshair={selected} locale={language} /></Suspense>
+            <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairSeoDetails crosshair={selected} locale={language} /></LazySection>
           </>
         )}
 
@@ -581,9 +606,9 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
           />
         )}
         {route.type === 'catalog' && <CatalogHelp locale={language} t={t} />}
-        {route.type === 'collection' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><SeoCollectionDetails focusedQuestion={entryState?.focusedQuestion} openQuestions={entryState?.summaries} locale={language} collectionKey={route.collectionKey} /></Suspense>}
-        {route.type === 'home' && <Suspense fallback={<RouteLoading label={t('loading.route')} />}><HomeResourceDirectory locale={language} /></Suspense>}
-        {(route.type === 'home' || route.type === 'catalog') && <Suspense fallback={null}><PublisherValueSection locale={language} type={route.type} /></Suspense>}
+        {route.type === 'collection' && <LazySection fallback={<RouteLoading label={t('loading.route')} />}><SeoCollectionDetails focusedQuestion={entryState?.focusedQuestion} openQuestions={entryState?.summaries} locale={language} collectionKey={route.collectionKey} /></LazySection>}
+        {route.type === 'home' && <LazySection fallback={<RouteLoading label={t('loading.route')} />}><HomeResourceDirectory locale={language} /></LazySection>}
+        {(route.type === 'home' || route.type === 'catalog') && <LazySection fallback={null}><PublisherValueSection locale={language} type={route.type} /></LazySection>}
           </>
         )}
       </main>
@@ -593,12 +618,10 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
 
       {toast && <div className={`toast ${toast.type === 'error' ? 'is-error' : ''}`} role="status"><span><Icon name={toast.type === 'error' ? 'x' : 'check'} size={15} strokeWidth={2.5} /></span>{toast.message}</div>}
       {activeCodeDialogItem && (
-        <Suspense fallback={null}>
-          <CodeDialog crosshair={activeCodeDialogItem} onClose={() => setCodeDialogItem(null)} onCopy={copyCrosshair} t={t} />
-        </Suspense>
+        <CodeDialog crosshair={activeCodeDialogItem} onClose={() => setCodeDialogItem(null)} onCopy={copyCrosshair} t={t} />
       )}
       {showCrosshairShareDialog && (
-        <Suspense fallback={null}>
+        <LazySection fallback={null}>
           <CrosshairShareDialog
             crosshair={selected}
             mapName={activeBackgroundName}
@@ -613,7 +636,7 @@ export default function App({ CollectionIntro = LazyCollectionIntro, entryState 
             onCopyBundle={() => shareCrosshair('link_code_copy')}
             t={t}
           />
-        </Suspense>
+        </LazySection>
       )}
     </div>
   )

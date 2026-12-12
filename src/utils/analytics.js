@@ -1,4 +1,4 @@
-import { trackClarityEvent } from './clarity.js'
+import { QA_STORAGE_KEY, trackClarityEvent } from './clarity.js'
 
 export const GA_MEASUREMENT_ID = 'G-2VMCECN5S6'
 
@@ -34,7 +34,15 @@ function debugModeEnabled() {
 
 function qaModeEnabled() {
   if (!hasWindow()) return false
-  return new URLSearchParams(window.location.search).get('qa') === '1'
+  const params = new URLSearchParams(window.location.search)
+  const qa = params.get('qa') === '1'
+  try {
+    if (qa) window.sessionStorage.setItem(QA_STORAGE_KEY, '1')
+    if (params.get('qa') === '0') window.sessionStorage.removeItem(QA_STORAGE_KEY)
+    return qa || window.sessionStorage.getItem(QA_STORAGE_KEY) === '1'
+  } catch {
+    return qa
+  }
 }
 
 function analyticsExclusionEnabled() {

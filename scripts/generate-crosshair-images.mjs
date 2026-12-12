@@ -5,13 +5,11 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { catalogCrosshairs, crosshairCollections, indexableCrosshairIds, indexableCrosshairs } from '../src/data/catalogManifest.js'
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
-import { crosshairSlug } from '../src/seo/routes.js'
+import { previewRoot, profileImages } from './profile-image-paths.mjs'
 import { HOME_PREVIEW } from '../src/seo/homePreview.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const publicRoot = resolve(projectRoot, 'public')
-const crosshairImageRoot = resolve(publicRoot, 'images/crosshairs')
-const crosshairOgRoot = resolve(publicRoot, 'images/og/crosshairs')
 const collectionOgRoot = resolve(publicRoot, 'images/og/collections')
 const cacheRoot = resolve(projectRoot, '.cache/aimcodes')
 const manifestPath = resolve(cacheRoot, 'image-generation-manifest.json')
@@ -27,8 +25,6 @@ const backgroundDataUrl = `data:image/jpeg;base64,${backgroundBuffer.toString('b
 const brandMarkDataUrl = `data:image/png;base64,${brandMarkBuffer.toString('base64')}`
 
 await Promise.all([
-  mkdir(crosshairImageRoot, { recursive: true }),
-  mkdir(crosshairOgRoot, { recursive: true }),
   mkdir(collectionOgRoot, { recursive: true }),
   mkdir(cacheRoot, { recursive: true }),
 ])
@@ -170,12 +166,9 @@ function previewSvg(crosshair, width, height, { square = false } = {}) {
 }
 
 async function createCrosshairImages(crosshair) {
-  const slug = crosshairSlug(crosshair.id)
   const cacheId = `crosshair:${crosshair.id}`
-  const outputPaths = [
-    resolve(crosshairImageRoot, `${slug}.webp`),
-    resolve(crosshairOgRoot, `${slug}.jpg`),
-  ]
+  const root = previewRoot(projectRoot, crosshair.id)
+  const outputPaths = profileImages(crosshair.id).map(file => resolve(root, file))
   const cacheKey = contentHash({
     rendererHash,
     kind: 'crosshair',
@@ -189,6 +182,7 @@ async function createCrosshairImages(crosshair) {
     reusedCount += 2
     return
   }
+  await Promise.all(outputPaths.map(file => mkdir(dirname(file), { recursive: true })))
   const squareSvg = previewSvg(crosshair, 1080, 1080, { square: true })
   const ogSvg = previewSvg(crosshair, 1200, 630)
 
@@ -239,7 +233,8 @@ if (imageCrosshairs.length !== indexableCrosshairIds.length) {
   throw new Error(`Expected ${indexableCrosshairIds.length} indexable crosshairs, found ${imageCrosshairs.length}`)
 }
 
-for (const crosshair of imageCrosshairs) await createCrosshairImages(crosshair)
+// A noindex profile can still be opened, shared and previewed without JavaScript.
+for (const crosshair of catalogCrosshairs) await createCrosshairImages(crosshair)
 
 for (const collection of Object.values(crosshairCollections)) {
   const cacheId = `collection:${collection.slug}`

@@ -30,11 +30,12 @@ import { OMEN_GENERATOR_SETTINGS } from '../data/omenCrosshair.js'
 import { VIPER_GENERATOR_SETTINGS } from '../data/viperCrosshair.js'
 import { PHOENIX_GENERATOR_SETTINGS } from '../data/phoenixCrosshair.js'
 import { SAGE_GENERATOR_SETTINGS } from '../data/sageCrosshair.js'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import CrosshairCanvas from './CrosshairCanvas.jsx'
 import { HUSH_GENERATOR_SETTINGS } from '../data/hushCrosshair.js'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 import { crosshairColorPresets, previewBackgroundOptions } from '../data/previewOptions.js'
+import { decoderError, decoderHelp } from '../seo/decoderHelp.js'
 import { decoderExampleId, decodedSettingRows } from '../seo/crosshairSettings.js'
 import { seoToolCopy } from '../seo/toolContent.js'
 import { routePath } from '../seo/routes.js'
@@ -66,7 +67,8 @@ const uiCopy = {
 
 function asToolItem(code, parsed, name = 'AimCodes generated') {
   return {
-    id: `tool-${code.slice(-16)}`,
+    // Never use part of a pasted profile as an analytics identifier.
+    id: 'tool-custom',
     shortName: name,
     name,
     description: '',
@@ -154,36 +156,67 @@ function Generator({ copy, onCopy }) {
 }
 
 function CodeTool({ locale, copy, content, mode, crosshairs, onCopy }) {
+  const help = decoderHelp(locale)
   const example = mode === 'decoder' ? crosshairs.find((item) => item.id === decoderExampleId) : null
   const [input, setInput] = useState(example?.code || crosshairs[0]?.code || '')
   const inputRef = useRef(null)
+  useEffect(() => {
+    // A mobile keyboard can resize only the visual viewport after focus.
+    const viewport = window.visualViewport
+    const target = viewport || window
+    const revealCode = () => {
+      const field = inputRef.current
+      if (!field || document.activeElement !== field || window.innerWidth > 720 || (viewport && viewport.scale !== 1)) return
+      const bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight
+      if (field.getBoundingClientRect().bottom > bottom - 12) {
+        field.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }
+    }
+    target.addEventListener('resize', revealCode)
+    return () => target.removeEventListener('resize', revealCode)
+  }, [])
   const [background, setBackground] = useState('ascent')
   const parsed = useMemo(() => {
     if (!input.trim()) return { value: null, error: null }
-    try { return { value: parseCrosshairCode(input, { requireProfileStructure: true }), error: null } } catch { return { value: null, error: copy.invalid } }
-  }, [copy.invalid, input])
+    try {
+      return { value: parseCrosshairCode(input, { requireProfileStructure: true }), error: null }
+    } catch (error) {
+      return { value: null, error: decoderError(locale, error) }
+    }
+  }, [locale, input])
   const item = parsed.value ? asToolItem(parsed.value.code, parsed.value, copy.preview) : null
   const isExample = Boolean(example && parsed.value?.code === example.code)
 
   return (
     <div className="tool-workspace is-code-tool">
       <section className="tool-controls">
-        <label className="tool-field"><span>{copy.code}</span><textarea ref={inputRef} onFocus={(event) => { if (isExample) event.currentTarget.select() }} aria-invalid={Boolean(parsed.error)} aria-describedby="tool-code-help tool-code-status" spellCheck={false} autoCapitalize="none" value={input} onChange={(event) => setInput(event.target.value)} placeholder={copy.paste} rows="7" /></label>
-        <p id="tool-code-help">{copy.codeHelp}</p>
-        {example && !isExample && <button className="secondary-button" type="button" onClick={() => {
-          setInput(example.code)
-          inputRef.current.focus()
-        }}>{content.loadExample}</button>}
-        <div role="status" id="tool-code-status" className={`tool-validation ${parsed.error ? 'is-error' : parsed.value ? 'is-valid' : ''}`}>{parsed.error || (parsed.value ? copy.valid : copy.paste)}</div>
-        {mode === 'decoder' && parsed.value && <section className="decoder-results">
-          <h2>{isExample ? content.exampleTitle : copy.decoded}</h2>
-          <dl className="decoded-grid">{decodedSettingRows(parsed.value, locale).map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}</dl>
-        </section>}
+        <label className="tool-field">
+          <span>{isExample ? content.exampleTitle : copy.code}</span>
+          <textarea ref={inputRef} onFocus={(event) => { if (isExample) event.currentTarget.select() }}
+            aria-invalid={Boolean(parsed.error)} aria-describedby="tool-code-help tool-code-status"
+            spellCheck={false} autoCapitalize="none" value={input} onChange={(event) => setInput(event.target.value)}
+            placeholder={copy.paste} rows="4" />
+        </label>
+        <p id="tool-code-help">{example ? help.tip : copy.codeHelp}</p>
+        <div role="status" id="tool-code-status" className={`tool-validation ${parsed.error ? 'is-error' : parsed.value?.approximate ? 'is-warning' : parsed.value ? 'is-valid' : ''}`}>
+          {parsed.error || (parsed.value?.approximate ? help.approximate : parsed.value ? copy.valid : copy.paste)}
+        </div>
         <button className="primary-button" disabled={!parsed.value} type="button" onClick={() => parsed.value && onCopy(item, { interactionSource: `crosshair_${mode}` })}>{copy.copy}</button>
+        <div className="decoder-actions">
+          {example && !isExample && <button className="secondary-button" type="button" onClick={() => {
+            setInput(example.code)
+            inputRef.current.focus()
+          }}>{content.loadExample}</button>}
+          {(example || parsed.error) && <a href={routePath(locale, { type: 'article', articleKey: 'notWorking' })}>{help.guide} →</a>}
+        </div>
       </section>
       <section className="tool-preview-panel"><Preview item={item} background={background} label={copy.preview} copy={copy} /><MapPicker copy={copy} value={background} onChange={setBackground} /></section>
+      {mode === 'decoder' && parsed.value && <section className="decoder-results">
+        <h2>{copy.decoded}</h2>
+        <dl className="decoded-grid">{decodedSettingRows(parsed.value, locale).map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}</dl>
+      </section>}
     </div>
   )
 }

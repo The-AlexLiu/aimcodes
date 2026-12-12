@@ -5,6 +5,7 @@ import { catalogCrosshairs, crosshairCollectionKeys } from '../src/data/catalogM
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
 import {
   HIDDEN_COLLECTION_KEYS,
+  PAID_PAGE_KEYS,
   isIndexableRoute,
   routePath,
   RETIRED_COLLECTION_REDIRECTS,
@@ -17,7 +18,7 @@ import {
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const reportRoot = resolve(projectRoot, '.aimcodes-reports/current')
 const heroIndexApproval = JSON.parse(await readFile(resolve(projectRoot, 'docs/HERO_INDEXING_2026-10-20.json'), 'utf8'))
-const routeTypes = ['agents', 'home', 'catalog', 'players', 'finder', 'guide', 'collection', 'article', 'tool', 'trust', 'crosshair']
+const routeTypes = ['agents', 'home', 'catalog', 'players', 'finder', 'guide', 'collection', 'article', 'tool', 'trust', 'paid', 'crosshair']
 
 function routesForLocale() {
   return [
@@ -31,6 +32,7 @@ function routesForLocale() {
     ...SEO_ARTICLE_KEYS.map((articleKey) => ({ type: 'article', articleKey })),
     ...SEO_TOOL_KEYS.map((toolKey) => ({ type: 'tool', toolKey })),
     ...TRUST_PAGE_KEYS.map((pageKey) => ({ type: 'trust', pageKey })),
+    ...PAID_PAGE_KEYS.map((pageKey) => ({ type: 'paid', pageKey })),
     ...catalogCrosshairs.map((crosshair) => ({ type: 'crosshair', crosshairId: crosshair.id })),
   ]
 }
@@ -73,6 +75,7 @@ for (const locale of Object.keys(localeRoutes)) {
       errors.push(`${locale}: hidden collection ${collectionKey} is indexable`)
     }
   }
+  if (PAID_PAGE_KEYS.some(pageKey => isIndexableRoute({ type: 'paid', pageKey }, locale))) errors.push(`${locale}: retired purchase route is indexable`)
   if (isIndexableRoute({ type: 'players' }, locale)) errors.push(`${locale}: retired player hub is indexable`)
 }
 

@@ -14,13 +14,19 @@ const claims = {
   'small-dot-thick': { 'dot.size': 2, 'inner.horizontalLength': 1, 'inner.thickness': 4, 'inner.offset': 0 },
   'micro-gap-apex': { 'inner.horizontalLength': 1, 'inner.thickness': 1, 'inner.offset': 1, 'dot.enabled': false, 'outline.enabled': true },
   'micro-gap-bolt': { 'inner.horizontalLength': 1, 'inner.thickness': 1, 'inner.offset': 2, 'dot.enabled': false, 'outline.enabled': false },
+  'twin-line-apex': { 'inner.offset': 1, 'outer.offset': 5, 'inner.enabled': true, 'outer.enabled': true },
+  'twin-line-drift': { 'inner.offset': 1, 'outer.offset': 7, 'inner.enabled': true, 'outer.enabled': true },
+  'forsaken': { 'inner.offset': 4, 'inner.enabled': true },
+  'aspas-dot': { 'inner.offset': 0, 'inner.enabled': true },
   'compact-cross-apex': { 'inner.horizontalLength': 2, 'inner.thickness': 3, 'inner.offset': 0, 'dot.enabled': false, 'outer.enabled': false, 'outline.enabled': false },
   'compact-cross-drift': { 'inner.horizontalLength': 2, 'inner.thickness': 3, 'inner.offset': 1, 'outline.enabled': true },
 }
 for (const [id, values] of Object.entries(claims)) {
   const profile = catalogCrosshairs.find((item) => item.id === id)
   assert(profile, `${id}: missing profile`)
-  const { settings } = parseCrosshairCode(profile.code)
+  const { settings, colorKey } = parseCrosshairCode(profile.code)
+  if (id === 'demon1') assert.equal(colorKey, 'white')
+  if (id === 'needle-cyan') assert.equal(colorKey, 'cyan')
   for (const [path, value] of Object.entries(values)) assert.equal(path.split('.').reduce((obj, key) => obj[key], settings), value, `${id}: review published ${path} claim`)
 }
 let picks = 0
@@ -41,6 +47,7 @@ for (const locale of ['en', 'es', 'pt-BR', 'zh-CN', 'ja']) {
         const href = routePath(locale, { type: 'crosshair', crosshairId: pick.id })
         const item = catalogCrosshairs.find(({ id }) => id === pick.id)
         const card = shortlist.split('<article ').find(fragment => fragment.includes(`href="${href}"`))
+        assert(card?.includes(`data-entry-copy="${pick.id}"`) && card.includes('hidden=""'), `${key}/${pick.id}: early copy must start hidden until supported`)
         assert(card && card.includes(pick.reason) && card.includes(`<code>${item.code}</code>`), `${key}/${pick.id}: missing matching static preview, settings or exact code`)
       }
     }

@@ -4,11 +4,32 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { agentDirectory, agentName, agentRoles, featuredAgents, filterAgents } from '../src/data/agentDirectory.js'
+import { agentDirectory as cards, filterAgents as filterCards, spotlightAgents } from '../src/data/agentsCollectionData.js'
 import { agentsCopy } from '../src/seo/agentsContent.js'
 import { isIndexableRoute, parseSeoRoute, routePath, SEO_ARTICLES } from '../src/seo/routes.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const locales = ['en', 'es', 'pt-BR', 'zh-CN', 'ja']
+
+test('roster cards and switchable previews retain their localized names, art and themes', async () => {
+  assert.deepEqual(cards.map(agent => agent.id), agentDirectory.map(agent => agent.id))
+  assert.equal(spotlightAgents[0].id, 'jett')
+  for (const agent of cards) {
+    assert.ok(agent.crosshair?.code, agent.id)
+    assert.equal(agent.portrait, agent.image)
+    for (const locale of locales) {
+      assert.ok(filterCards(agentName(agent, locale), agent.role, locale).includes(agent))
+    }
+  }
+  for (const agent of spotlightAgents) {
+    await Promise.all([agent.image, agent.asset].map(path => access(resolve(root, 'public', path.slice(1)))))
+    for (const locale of locales) {
+      const copy = agent.copy(locale)
+      assert.equal(agentName(agent, locale), copy.heroName || agent.names[locale] || agent.name)
+      assert.ok(copy.intro && copy.abilities.length)
+    }
+  }
+})
 
 test('directory covers published ability pages and twelve editorial home slots', async () => {
   const expected = Object.keys(SEO_ARTICLES).filter((id) => SEO_ARTICLES[id].keyword?.includes('abilities'))

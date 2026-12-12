@@ -43,15 +43,15 @@ export function useCrosshairCatalog({
   recentIds,
   colorOverrides,
 }) {
-  const hydratedCrosshairs = useMemo(() => distinctCatalogCrosshairs.map(hydrateCrosshair), [])
-  const hydratedSourceCrosshairs = useMemo(() => catalogCrosshairs.map(hydrateCrosshair), [])
-  const allCrosshairs = useMemo(
-    () => hydratedCrosshairs.map((item) => localizeCrosshair(item, language, t)),
-    [hydratedCrosshairs, language, t],
-  )
   const allSourceCrosshairs = useMemo(
-    () => hydratedSourceCrosshairs.map((item) => localizeCrosshair(item, language, t)),
-    [hydratedSourceCrosshairs, language, t],
+    () => catalogCrosshairs.map((item) => localizeCrosshair(hydrateCrosshair(item), language, t)),
+    [language, t],
+  )
+  // Keep the manifest order and the original player records. Only the browse
+  // list drops duplicate appearances, without reparsing the same profiles.
+  const allCrosshairs = useMemo(
+    () => allSourceCrosshairs.filter((item) => catalogOrder.has(item.id)),
+    [allSourceCrosshairs],
   )
 
   const routeCrosshair = route.type === 'crosshair'
@@ -60,6 +60,7 @@ export function useCrosshairCatalog({
   const storedSelected = routeCrosshair || allCrosshairs.find((item) => item.id === selectedId) || allCrosshairs[0]
 
   const visibleCrosshairs = useMemo(() => {
+    if (route.type !== 'catalog') return allCrosshairs
     const filtered = searchCatalog({ crosshairs: allCrosshairs, sourceCrosshairs: allSourceCrosshairs,
       query, language, activeFilter, recentIds, categoryLabel: (category) => t(`filters.${category}`),
     })
@@ -78,7 +79,7 @@ export function useCrosshairCatalog({
       if (left.isPro !== right.isPro) return left.isPro ? -1 : 1
       return (catalogOrder.get(left.id) ?? 0) - (catalogOrder.get(right.id) ?? 0)
     })
-  }, [activeFilter, allCrosshairs, allSourceCrosshairs, catalogSort, language, query, recentIds, t])
+  }, [activeFilter, allCrosshairs, allSourceCrosshairs, catalogSort, language, query, recentIds, route.type, t])
 
   let displayedCrosshairs = []
   if (route.type === 'catalog') displayedCrosshairs = visibleCrosshairs.slice(0, catalogLimit)
