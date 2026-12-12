@@ -9,6 +9,25 @@ import { initializeClarity } from './utils/clarity.js'
 import { redirectLegacyLanguageUrl } from './i18n/localeRoutes.js'
 import { redirectLegacyAppUrl } from './seo/routes.js'
 
+// Replacing a pressed control between pointerdown and click (or Space down/up)
+// cancels its native action. Let the original element finish, including cancellation.
+function afterEntryPress(entry, upgrade) {
+  if (!entry.querySelector('a:active, button:active, summary:active')) {
+    upgrade()
+    return
+  }
+
+  const events = ['pointerup', 'pointercancel', 'keyup', 'blur']
+  const resume = () => {
+    clearTimeout(fallback)
+    for (const event of events) window.removeEventListener(event, resume)
+    // Native clicks and disclosure toggles run after the release event.
+    setTimeout(upgrade, 0)
+  }
+  for (const event of events) window.addEventListener(event, resume)
+  const fallback = setTimeout(resume, 4000)
+}
+
 function upgradeEntry(root, entry, mount) {
   const active = document.activeElement
   const entryState = {
@@ -63,8 +82,10 @@ if (!redirectLegacyLanguageUrl() && !redirectLegacyAppUrl()) {
     const article = entry.hasAttribute('data-article-entry')
     const component = article ? import('./components/SeoArticlePage.jsx') : import('./components/SeoCollectionIntro.jsx')
     component.then(
-      ({ default: Page }) => upgradeEntry(root, entry, (entryState) =>
-        mount(article ? { ArticlePage: Page, entryState } : { CollectionIntro: Page, entryState })),
+      ({ default: Page }) => afterEntryPress(entry, () => {
+        upgradeEntry(root, entry, (entryState) =>
+          mount(article ? { ArticlePage: Page, entryState } : { CollectionIntro: Page, entryState }))
+      }),
       () => {
         const notice = document.createElement('div')
         entry.querySelector('main').prepend(notice)

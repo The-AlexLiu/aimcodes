@@ -45,8 +45,13 @@
 .finder-result-quick-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .finder-result-quick-share > span { color: #aebbc3; font-size: 13px; font-variant-numeric: tabular-nums; }
 .finder-result-quick-share .finder-secondary-button { font-size: 13px; }
-.finder-results .finder-calibration-ticks { display: block; position: relative; height: 18px; margin-inline: 0; }
+/* Reserve separate rows for the scale labels and the player's moving marker. */
+.finder-results .finder-calibration-labels { margin-bottom: 30px; gap: 8px; color: #aebbc3; font-size: 10px; }
+.finder-results .finder-calibration-labels span:last-child { text-align: right; }
+.finder-results .finder-calibration-marker span { font-size: 10px; transform: translateX(calc(0% - var(--marker-position))); }
+.finder-results .finder-calibration-ticks { display: block; position: relative; height: 18px; margin-inline: 0; color: #aebbc3; font-size: 11px; }
 .finder-results .finder-calibration-ticks span { position: absolute; transform: translateX(-50%); }
+.finder-results .finder-calibration-ticks span:first-child { transform: none; }
 .finder-results .finder-calibration-ticks span:last-child { transform: translateX(-100%); }
 .finder-results .finder-calibration-segments { gap: 0; }
 .finder-results .finder-calibration-segments i { flex-basis: 0; min-width: 0; }
@@ -100,7 +105,7 @@
   .finder-results .finder-rank-score { grid-column: auto; grid-template-columns: 1fr; padding: 0 0 18px; border: 0; border-bottom: 1px solid #35464f; gap: 6px; }
   .finder-results .finder-rank-score strong { font-size: 64px; }
   .finder-results .finder-rank-copy h2 { font-size: 28px; }
-  .finder-results .finder-calibration { padding-top: 4px; }
+  .finder-results .finder-calibration { padding-top: 12px; }
   .finder-results .finder-share-panel { grid-template-columns: 1fr; gap: 20px; }
   .finder-results .finder-share-preview-frame { width: min(52vw, 200px); justify-self: center; }
   .finder-results .finder-share-panel { padding: 20px 16px; }
