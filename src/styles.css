@@ -1,4 +1,5 @@
 @import './components/collectionCodePicks.css';
+@import './components/footprint.css';
 :root {
   color-scheme: dark;
   --bg: #0b1117;
@@ -2572,20 +2573,18 @@ main { width: min(var(--content-max), calc(100% - (var(--page-gutter) * 2))); pa
 }
 
 @media (max-width: 680px) {
-  /* Keep all detail actions reachable while a player reviews the page on mobile. */
-  main:has(.workspace.is-crosshair-detail) ~ .toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
-  main:has(.workspace.is-crosshair-detail) :focus-visible { scroll-margin-block: 76px calc(106px + env(safe-area-inset-bottom)); }
-  main:has(.workspace.is-crosshair-detail) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  /* Keep actions with the preview so they cannot cover comparison controls. */
+  main:has(.workspace.is-crosshair-detail) :focus-visible { scroll-margin-block: 76px 20px; }
   .workspace.is-crosshair-detail .action-row {
-    position: fixed;
-    left: max(10px, var(--page-gutter));
-    right: max(10px, var(--page-gutter));
+    position: sticky;
+    margin-inline: -7px;
+    width: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
     z-index: 35;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-    gap: 8px;
-    padding: 8px;
+    gap: 5px;
+    padding: 5px;
     border: 1px solid rgba(82, 106, 118, .92);
     border-radius: 14px;
     background: rgba(10, 18, 24, .9);
@@ -2596,7 +2595,7 @@ main { width: min(var(--content-max), calc(100% - (var(--page-gutter) * 2))); pa
   .workspace.is-crosshair-detail .preview-settings.is-open + .action-row { position: static; box-shadow: none; }
   .workspace.is-crosshair-detail .action-row.is-shareable .share-crosshair-button { grid-column: auto; }
   .workspace.is-crosshair-detail .action-row .primary-button,
-  .workspace.is-crosshair-detail .action-row .secondary-button { min-width: 0; min-height: 46px; padding-inline: 8px; font-size: 12px; }
+  .workspace.is-crosshair-detail .action-row .secondary-button { min-width: 0; min-height: 46px; padding-inline: 4px; font-size: 12px; overflow-wrap: anywhere; }
   .workspace.is-crosshair-detail .action-row .share-crosshair-button { border-color: #4f6d77; color: #d1eef0; background: rgba(37, 230, 230, .07); }
 }
 

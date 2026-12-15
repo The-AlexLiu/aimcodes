@@ -40,13 +40,14 @@ import { crosshairSlug, isIndexableRoute, routePath, SEO_COLLECTIONS } from './r
 import { trustCopy } from './trustContent.js'
 import { seoToolCopy } from './toolContent.js'
 import { proPlayerHubCopy } from './proPlayerContent.js'
+import { comparisonPairs } from '../utils/previewFootprint.js'
 import { HOME_PREVIEW, homePreviewAlt } from './homePreview.js'
 
 export const SITE_ORIGIN = 'https://aimcodes.com'
 export const OG_IMAGE_PATH = '/og-aimcodes.png'
 export const SEO_CONTENT_UPDATED_AT = '2026-08-25'
 
-const routeUpdateKey = (locale, route) => `${locale}:${route.type}:${route.collectionKey || route.articleKey || route.toolKey || route.crosshairId || ''}`
+const routeUpdateKey = (locale, route) => `${locale}:${route.type}:${route.collectionKey || route.articleKey || route.toolKey || route.pageKey || route.crosshairId || ''}`
 
 export const SEO_ROUTE_UPDATED_AT = Object.freeze({
   ...Object.fromEntries(Object.keys(localeRoutes).flatMap(locale => [
@@ -155,12 +156,16 @@ export const SEO_ROUTE_UPDATED_AT = Object.freeze({
     'en:article:notWorking', 'ja:article:makeDot', 'en:article:yellowEnemies',
     ...Object.keys(localeRoutes).flatMap(locale => [`${locale}:article:colors`, `${locale}:tool:decoder`, `${locale}:finder:`]),
   ].map(key => [key, '2026-12-13'])),
+  ...Object.fromEntries(Object.keys(localeRoutes).flatMap(locale => [
+    `${locale}:home:`, `${locale}:catalog:`, `${locale}:crosshair:`, `${locale}:tool:comparison`, `${locale}:trust:about`,
+    ...Object.keys(comparisonPairs).filter(key => key !== 'home').map(key => `${locale}:collection:${key}`),
+  ].map(key => [key, '2026-12-15']))),
 })
 
 export function routeContentUpdatedAt(locale, route) {
   const pageDate = SEO_ROUTE_UPDATED_AT[routeUpdateKey(locale, route)]
   if (['catalog', 'crosshair', 'finder'].includes(route.type)) {
-    const templateDate = '2026-11-13'
+    const templateDate = SEO_ROUTE_UPDATED_AT[`${locale}:${route.type}:`] || '2026-11-13'
     return pageDate && pageDate > templateDate ? pageDate : templateDate
   }
   return pageDate || SEO_CONTENT_UPDATED_AT

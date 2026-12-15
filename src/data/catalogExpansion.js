@@ -61,7 +61,15 @@ const localizedVariantNames = {
   ja: ['エイペックス', 'ボルト', 'ドリフト', 'エコー', 'フラックス', 'ゴースト', 'イオン', 'ジョルト', 'カイト', 'リンクス', 'ミント', 'ノヴァ', 'オービット', 'プリズム', 'クォーツ', 'リフト', 'スレート', 'タイド', 'ヴェックス', 'ウェーブ', 'アーク', 'ビーコン', 'コメット', 'ダッシュ', 'エンバー', 'フロスト', 'グライド', 'ヘリックス', 'パルス', 'ゼニス', 'アロー', 'ブレード', 'サーキット', 'デルタ', 'ヘイロー', 'レーザー', 'ロータス', 'メテオ', 'ネオン', 'ピクセル', 'レーダー', 'ロケット', 'シグナル', 'スパーク', 'スパイク', 'ストーム', 'ベクター', 'バーテックス', 'ヴォルト', 'ゼロ'],
 }
 
-const japanesePhase4FamilyCopy = Object.freeze({
+const japaneseFamilyCopy = Object.freeze({
+  microGap: { label: 'マイクロギャップ', description: '短い線で中心の位置を示す小さな十字です。', best: '細かい位置合わせや単発撃ち', tradeoff: '背景の細かい模様と重なると、短い線を見失うことがあります。' },
+  openCross: { label: 'オープンクロス', description: '中央の隙間から背景が見える十字です。', best: '中心を空けたまま目標を追いたい人', tradeoff: '隙間が広すぎる場合は、内側のオフセットを1段階下げて比較してください。' },
+  pinpoint: { label: 'ピンポイント', description: '小さな中心マークを基準に合わせます。', best: '小さな目印で画面を広く使いたい人', tradeoff: '明るい背景で見失う場合は、輪郭を付けて見比べてください。' },
+  outerMark: { label: 'アウターマーク', description: '内側の短い線の周りに目印を置きます。', best: '視点を動かした後に中心を探す場面', tradeoff: '外側の目印が気になる場合は、外側のラインだけを短くします。' },
+  tallAxis: { label: '縦長クロス', description: '縦の線を強調した十字です。', best: '縦方向を基準に位置を合わせたい人', tradeoff: '上下の線が背景に重なるのが気になる場合は、縦の長さを下げます。' },
+  wideAxis: { label: '横長クロス', description: '横の線を強調した十字です。', best: '水平なラインを目印にしたい人', tradeoff: '横に広がりすぎる場合は、縦の設定を保ったまま横の長さを下げます。' },
+  burstRing: { label: 'バーストリング', description: '中心のドットを囲むように線を配置します。', best: '中心と外周を同時に確認したい人', tradeoff: '中央が詰まって見える場合は、ドットのサイズを小さくします。' },
+  guardFrame: { label: 'ガードフレーム', description: '内側と外側の線で枠を作ります。', best: '背景の中で見つけやすい大きな目印がほしい人', tradeoff: '外枠が目立ちすぎる場合は、外側のラインの不透明度を下げます。' },
   compactCross: Object.freeze({ label: 'コンパクトクロス', description: '短い4本ラインで、中心をすぐ見つけられる定番の形です。', best: 'ライフル全般と毎日のランク', tradeoff: '太いタイプは見やすい反面、遠距離の敵を少し隠します。' }),
   tapDot: Object.freeze({ label: 'タップドット', description: '中心ドットと短い補助線で、初弾の位置をすぐ確認できます。', best: 'Vandalのタップ撃ちと素早いターゲット切り替え', tradeoff: '遠距離では中心ドットが敵の頭を少し隠します。' }),
   tracker: Object.freeze({ label: 'トラッカー', description: '長めのラインが、動く相手を追うときの基準になります。', best: 'Phantomのスプレー、トラッキング、近距離戦', tradeoff: '長いラインは小さいターゲットの周囲を広く覆います。' }),
@@ -244,7 +252,7 @@ function localizedCopy(definition, variantName, parsed, familyKey = '') {
     const description = `${definition.descriptions[locale]} ${lineSummary(locale, parsed)}`
     return [locale, [`${label} — ${localizedVariant}`, `${label} ${localizedVariant}`, description]]
   }))
-  const japanese = japanesePhase4FamilyCopy[familyKey]
+  const japanese = japaneseFamilyCopy[familyKey]
   if (japanese) {
     const variantIndex = variantNames.indexOf(variantName)
     const localizedVariant = localizedVariantNames.ja[variantIndex] || variantName
@@ -253,7 +261,7 @@ function localizedCopy(definition, variantName, parsed, familyKey = '') {
   return copy
 }
 
-function localizedSeoDetails(definition, parsed, familyKey = '') {
+function localizedSeoDetails(definition, familyKey = '') {
   const leadIns = {
     en: 'Great for',
     es: 'Va bien para',
@@ -262,14 +270,14 @@ function localizedSeoDetails(definition, parsed, familyKey = '') {
   }
   const details = Object.fromEntries(Object.keys(definition.labels).map((locale) => [locale, {
     bestFor: locale === 'zh-CN'
-      ? `${leadIns[locale]}${definition.best[locale]}。${definition.descriptions[locale]}${lineSummary(locale, parsed)}`
-      : `${leadIns[locale]} ${definition.best[locale]}. ${definition.descriptions[locale]} ${lineSummary(locale, parsed)}`,
+      ? `${leadIns[locale]}${definition.best[locale]}。`
+      : `${leadIns[locale]} ${definition.best[locale]}.`,
     tradeoff: definition.tradeoff[locale],
   }]))
-  const japanese = japanesePhase4FamilyCopy[familyKey]
+  const japanese = japaneseFamilyCopy[familyKey]
   if (japanese) {
     details.ja = {
-      bestFor: `${japanese.best}に向いています。${japanese.description}${lineSummary('ja', parsed)}`,
+      bestFor: `${japanese.best}に向いています。`,
       tradeoff: japanese.tradeoff,
     }
   }
@@ -323,7 +331,7 @@ export function buildCatalogExpansion(existingCrosshairs = []) {
         useCases: family.useCases,
         tags: [family.key, family.category, paletteItem.key, ...family.useCases],
         localizedCopy: copy,
-        seoDetails: localizedSeoDetails(definition, parsed, family.key),
+        seoDetails: localizedSeoDetails(definition, family.key),
       })
       familyCount += 1
     }

@@ -33,6 +33,8 @@
 
 ## 当前收缩决定
 
+- 2026-12-15 将 127 个相似变体的 508 个多语搜索入口移出 Sitemap，采用 `noindex,follow` 并保留原路由和分享功能。详情对照优先链接同系列的可索引页面。可访问的目录、推荐顺序、图片资源和搜索清单各有用途，不能只按站点地图数量删除资产。详见 [复审清单](ADSENSE_SUBMISSION.md)。
+
 - `meme-crosshairs` 与 `funny-crosshairs` 内容完全重叠，前者永久重定向至 Funny，停止独立发现和索引。
 - `pro-players` 与 `pro-player-crosshairs` 聚合入口退出产品和 SEO，永久重定向至准星库。
 - 职业人物简介、头像资料和未来外设展示不再出现在具体准星页。

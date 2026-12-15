@@ -106,7 +106,7 @@ for (const locale of Object.keys(localeRoutes)) {
     assert.equal(page.introCollectionKeys.length, 4, 'Keep mobile collection navigation focused')
     assert.ok(page.introCollectionKeys.includes(key))
     assert.ok(page.relatedArticleKeys.length >= 2)
-    assert.equal(routeContentUpdatedAt(locale, { type: 'collection', collectionKey: key }), '2026-09-04')
+    assert.equal(routeContentUpdatedAt(locale, { type: 'collection', collectionKey: key }), key === 'horizontal' ? '2026-12-15' : '2026-09-04')
     assert.ok(!titles.has(page.metaTitle))
     assert.ok(!descriptions.has(page.metaDescription), `${locale}: duplicate collection description`)
     titles.add(page.metaTitle)

@@ -57,7 +57,7 @@ const expansionHighlights = Object.freeze([
 
 export const catalogCrosshairs = crosshairs
 
-export const indexableCrosshairIds = Object.freeze([
+export const featuredCrosshairIds = Object.freeze([
   'tenz',
   'aspas-dot',
   'forsaken',
@@ -83,6 +83,50 @@ export const indexableCrosshairIds = Object.freeze([
   ...INDEXABLE_EXPANSION_IDS,
   ...FUNNY_CROSSHAIR_IDS,
 ])
+
+// Keep published assets, catalog order and shareable routes independent from search.
+// These shape variants are still fully usable. See docs/ADSENSE_SUBMISSION.md.
+export const catalogOnlyVariants = Object.freeze([
+  'micro-gap-flux', 'micro-gap-ion', 'micro-gap-jolt', 'micro-gap-kite',
+  'micro-gap-lynx', 'micro-gap-mint', 'micro-gap-nova', 'micro-gap-arc',
+  'micro-gap-beacon', 'micro-gap-comet', 'micro-gap-dash', 'micro-gap-ember',
+  'micro-gap-glide', 'micro-gap-helix',
+  'tap-dot-kite', 'tap-dot-lynx', 'tap-dot-comet', 'tap-dot-ember',
+  'tap-dot-frost', 'tap-dot-helix', 'tap-dot-pixel', 'tap-dot-radar',
+  'tap-dot-spark', 'tap-dot-vector', 'tap-dot-vertex', 'tap-dot-volt',
+  'compact-cross-jolt', 'compact-cross-kite', 'compact-cross-mint', 'compact-cross-arc',
+  'compact-cross-ember', 'compact-cross-frost', 'compact-cross-glide',
+  'open-cross-jolt', 'open-cross-mint', 'open-cross-beacon', 'open-cross-comet',
+  'open-cross-frost',
+  'tracker-jolt', 'tracker-beacon', 'tracker-ember', 'tracker-frost',
+  'tracker-helix', 'tracker-blade', 'tracker-circuit', 'tracker-delta',
+  'tracker-meteor', 'tracker-neon', 'tracker-vertex',
+  'twin-line-bolt', 'twin-line-jolt', 'twin-line-lynx', 'twin-line-mint',
+  'twin-line-beacon', 'twin-line-comet', 'twin-line-frost', 'twin-line-helix',
+  'twin-line-zenith', 'twin-line-circuit', 'twin-line-laser', 'twin-line-meteor',
+  'twin-line-storm', 'twin-line-vector',
+  'pinpoint-ghost', 'pinpoint-jolt', 'pinpoint-lynx', 'pinpoint-mint',
+  'pinpoint-ember', 'pinpoint-frost',
+  'outer-mark-bolt', 'outer-mark-drift', 'outer-mark-ghost', 'outer-mark-ion',
+  'outer-mark-jolt', 'outer-mark-lynx', 'outer-mark-mint', 'outer-mark-arc',
+  'outer-mark-beacon', 'outer-mark-dash', 'outer-mark-ember', 'outer-mark-frost',
+  'outer-mark-glide', 'outer-mark-helix',
+  'tall-axis-drift', 'tall-axis-echo', 'tall-axis-flux', 'tall-axis-ghost',
+  'tall-axis-ion', 'tall-axis-jolt', 'tall-axis-kite', 'tall-axis-lynx',
+  'tall-axis-mint', 'tall-axis-arc', 'tall-axis-beacon', 'tall-axis-comet',
+  'tall-axis-ember', 'tall-axis-frost', 'tall-axis-helix',
+  'wide-axis-beacon', 'wide-axis-comet',
+  'burst-ring-flux', 'burst-ring-ghost', 'burst-ring-ion', 'burst-ring-jolt',
+  'burst-ring-kite', 'burst-ring-mint', 'burst-ring-beacon', 'burst-ring-comet',
+  'burst-ring-dash', 'burst-ring-ember', 'burst-ring-frost', 'burst-ring-glide',
+  'burst-ring-helix',
+  'guard-frame-bolt', 'guard-frame-drift', 'guard-frame-flux', 'guard-frame-ion',
+  'guard-frame-jolt', 'guard-frame-kite', 'guard-frame-mint', 'guard-frame-arc',
+  'guard-frame-beacon', 'guard-frame-comet', 'guard-frame-ember', 'guard-frame-frost',
+  'guard-frame-glide', 'guard-frame-helix',
+])
+const catalogOnlySet = new Set(catalogOnlyVariants)
+export const indexableCrosshairIds = Object.freeze(featuredCrosshairIds.filter(id => !catalogOnlySet.has(id)))
 
 export const crosshairCollections = Object.freeze({
   best: Object.freeze({

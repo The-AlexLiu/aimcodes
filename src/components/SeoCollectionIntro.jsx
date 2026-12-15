@@ -1,3 +1,4 @@
+import FootprintComparison from './FootprintComparison.jsx'
 import CrosshairCard from './CrosshairCard.jsx'
 import SeoEntryHelp from './SeoEntryHelp.jsx'
 import { routePath } from '../seo/routes.js'
@@ -92,6 +93,8 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
         </section>)
       )}
       {['dot', 'best'].includes(collectionKey) && <SeoEntryHelp locale={locale} />}
+      <FootprintComparison locale={locale} context={collectionKey} items={crosshairs} snapshot={!onCopy} methodOpen={entryState?.methodOpen} changesOpen={entryState?.changesOpen}
+        t={t} onCopy={hasPreviews ? undefined : onCopy} copiedId={copiedId} />
       {!content.featuredCodes && <SeoTopicLinks initiallyOpen={entryState?.topicsOpen} locale={locale} activeCollection={collectionKey} collectionKeys={content.introCollectionKeys} />}
     </section>
   )

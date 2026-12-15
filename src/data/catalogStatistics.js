@@ -2,7 +2,7 @@ import { indexableCrosshairs } from './catalogManifest.js'
 import { collectionDisplayIds } from './catalogDisplay.js'
 import { dedupeCrosshairsByAppearance } from '../utils/crosshairSimilarity.js'
 
-export const CROSSHAIR_STATISTICS_UPDATED_AT = '2026-11-27'
+export const CROSSHAIR_STATISTICS_UPDATED_AT = '2026-12-15'
 
 const colorAliases = Object.freeze({
   ciano: 'cyan',

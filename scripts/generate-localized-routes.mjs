@@ -1,5 +1,5 @@
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
-import { crosshairSettingRows, decoderExampleId, decodedSettingRows } from '../src/seo/crosshairSettings.js'
+import { decoderExampleId, decodedSettingRows } from '../src/seo/crosshairSettings.js'
 import { enableEntryCopy } from './collection-entry-copy.mjs'
 import { SHAREABLE_MAPS } from '../src/utils/shareLinks.js'
 import { decoderHelp } from '../src/seo/decoderHelp.js'
@@ -80,10 +80,10 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   catalogCrosshairs,
-  collectionKeysForCatalogCrosshair,
   crosshairCollectionKeys,
   crosshairCollections,
   indexableCrosshairIds,
+  featuredCrosshairIds,
   homeFeaturedCrosshairIds,
 } from '../src/data/catalogManifest.js'
 import { createTranslator, localizeCrosshair } from '../src/i18n/translations.js'
@@ -122,7 +122,7 @@ import {
   SEO_TOOL_KEYS,
   TRUST_PAGE_KEYS,
 } from '../src/seo/routes.js'
-import { TRUST_UPDATED_AT, trustCopy } from '../src/seo/trustContent.js'
+import { trustCopy } from '../src/seo/trustContent.js'
 import { publisherCopy } from '../src/seo/publisherContent.js'
 import { CONTACT_EMAIL } from '../src/config/contact.js'
 import { proPlayerProfiles } from '../src/data/proPlayerProfiles.js'
@@ -390,7 +390,7 @@ function structuredData(locale, route, crosshair, localizedCrosshairs) {
       url: metadata.canonical,
       name: page.title,
       description: page.intro,
-      dateModified: TRUST_UPDATED_AT,
+      dateModified: page.updatedAt,
       inLanguage: localeRoutes[locale].htmlLang,
       publisher: { '@id': `${SITE_ORIGIN}/#organization` },
       isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
@@ -468,7 +468,8 @@ function isGuideArticle(route) {
 
 function seoBlock(locale, route, crosshair, localizedCrosshairs, indexed, agentHero) {
   const isCollection = route.type === 'collection'
-  const shell = isCollection ? '.collection-reference' : '.seo-static-shell'
+  const immediate = isCollection || route.type === 'home' || route.type === 'crosshair'
+  const shell = immediate ? '.collection-reference' : '.seo-static-shell'
   const config = localeRoutes[locale]
   const metadata = routeMetadata(locale, route, crosshair)
   const alternateLinks = (indexed ? alternateUrls(route) : [])
@@ -507,8 +508,8 @@ ${alternateLocales}
     <meta name="twitter:image" content="${metadata.image}" />
     <meta name="twitter:image:alt" content="${escapeHtml(metadata.imageAlt)}" />
     <script type="application/ld+json">${jsonLd(schema)}</script>
-    ${isGuideArticle(route) ? '' : `<style id="aimcodes-static-seo">html,body{margin:0;background:#091117;color:#eef2f4}${shell}{${isCollection ? '' : 'visibility:hidden;content-visibility:hidden;animation:aimcodes-show-static-fallback 0s 6s forwards;'}max-width:1180px;overflow-wrap:anywhere;margin:0 auto;padding:64px 28px;color:#eef2f4;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}${isCollection ? '' : '@keyframes aimcodes-show-static-fallback{to{visibility:visible;content-visibility:visible}}'}${shell} h1{max-width:900px;font-size:52px;line-height:1.1}${shell} p{max-width:760px;color:#aeb8bf;font-size:16px;line-height:1.65}${shell} a{color:#ff827d}${shell} :is(img,video){max-width:100%;height:auto}${shell} table{display:block;max-width:100%;overflow-x:auto}.seo-static-hero-image{display:block;width:min(100%,960px);height:auto;margin:26px 0;border:1px solid #36434d;border-radius:8px}.seo-static-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.seo-static-links a{padding:10px 14px;border:1px solid #46535e;border-radius:6px;text-decoration:none}.seo-static-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.seo-static-card{min-width:0;padding:14px;border:1px solid #36434d;border-radius:8px}.seo-static-card img{width:100%;height:auto}.seo-static-card summary{min-height:44px;cursor:pointer;display:list-item;padding:12px 0;box-sizing:border-box}${shell} code{display:block;margin:18px 0;padding:14px;overflow-wrap:anywhere;background:#0d151b;border:1px solid #36434d;border-radius:6px}@media(max-width:680px){${shell}{padding:36px 18px}${shell} h1{font-size:36px;line-height:1.12}}</style>
-    ${isCollection ? '' : '<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>'}`}
+    ${isGuideArticle(route) ? '' : `<style id="aimcodes-static-seo">html,body{margin:0;background:#091117;color:#eef2f4}${shell}{${immediate ? '' : 'visibility:hidden;content-visibility:hidden;animation:aimcodes-show-static-fallback 0s 6s forwards;'}max-width:1180px;overflow-wrap:anywhere;margin:0 auto;padding:64px 28px;color:#eef2f4;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}${immediate ? '' : '@keyframes aimcodes-show-static-fallback{to{visibility:visible;content-visibility:visible}}'}${shell} h1{max-width:900px;font-size:52px;line-height:1.1}${shell} p{max-width:760px;color:#aeb8bf;font-size:16px;line-height:1.65}${shell} a{color:#ff827d}${shell} :is(img,video){max-width:100%;height:auto}${shell} table{display:block;max-width:100%;overflow-x:auto}.seo-static-hero-image{display:block;width:min(100%,960px);height:auto;margin:26px 0;border:1px solid #36434d;border-radius:8px}.seo-static-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.seo-static-links a{padding:10px 14px;border:1px solid #46535e;border-radius:6px;text-decoration:none}.seo-static-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.seo-static-card{min-width:0;padding:14px;border:1px solid #36434d;border-radius:8px}.seo-static-card img{width:100%;height:auto}.seo-static-card summary{min-height:44px;cursor:pointer;display:list-item;padding:12px 0;box-sizing:border-box}${shell} code{display:block;margin:18px 0;padding:14px;overflow-wrap:anywhere;background:#0d151b;border:1px solid #36434d;border-radius:6px}@media(max-width:680px){${shell}{padding:36px 18px}${shell} h1{font-size:36px;line-height:1.12}}</style>
+    ${immediate ? '' : '<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>'}`}
     ${seoEnd}`
 }
 
@@ -617,7 +618,8 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
   if (route.type === 'home') {
     const featured = homeFeaturedCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id)).filter(Boolean)
     const initialPreview = localizedCrosshairs.find((item) => item.id === catalogCrosshairs[0].id)
-    return `<main class="seo-static-shell"><h1>${escapeHtml(localized.home.title)}</h1><p>${escapeHtml(localized.home.intro)}</p>${staticCrosshairCards(locale, [initialPreview].filter(Boolean), localized.home.tryNow, { homePreview: true })}${staticCrosshairCards(locale, featured, localized.home.popular)}<section><h2>${escapeHtml(agentsCopy(locale).homeTitle)}</h2><p>${escapeHtml(agentsCopy(locale).intro)}</p>${staticAgentCards(locale, featuredAgents)}<a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(agentsCopy(locale).viewAll)}</a></section>${staticTopicLinks(locale)}${staticPublisherValue(locale, 'home')}</main>`
+    const referenceHtml = `${staticCrosshairCards(locale, [initialPreview].filter(Boolean), localized.home.tryNow, { homePreview: true })}${staticCrosshairCards(locale, featured, localized.home.popular)}<section><h2>${escapeHtml(agentsCopy(locale).homeTitle)}</h2><p>${escapeHtml(agentsCopy(locale).intro)}</p>${staticAgentCards(locale, featuredAgents)}<a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(agentsCopy(locale).viewAll)}</a></section>${staticTopicLinks(locale)}${staticPublisherValue(locale, 'home')}`
+    return renderEntry({ locale, route, current: initialPreview, items: localizedCrosshairs, referenceHtml, staticMap: maps.ascent })
   }
   if (route.type === 'catalog') {
     const indexableItems = indexableCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id)).filter(Boolean)
@@ -830,27 +832,17 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
       const links = section.links?.length ? `<div class="seo-static-links">${section.links.map((link) => `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`).join('')}</div>` : ''
       return `<section><h2>${escapeHtml(section.title)}</h2>${paragraphs}${bullets}${links}</section>`
     }).join('')
-    return `<main class="seo-static-shell"><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.intro)}</p><p>${escapeHtml(page.updated)}: ${TRUST_UPDATED_AT}</p>${sections}</main>`
+    return `<main class="seo-static-shell"><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.intro)}</p><p>${escapeHtml(page.updated)}: ${page.updatedAt}</p>${sections}</main>`
   }
   if (route.type === 'crosshair' && crosshair) {
-    const details = detailCopy(locale, crosshair)
     const indexableItems = indexableCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id))
       .filter((item) => item && item.id !== crosshair.id)
     const related = [
       ...indexableItems.filter((item) => item.category === crosshair.category),
       ...indexableItems,
     ].filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index).slice(0, 6)
-    const discoverableCollectionSet = new Set(DISCOVERABLE_COLLECTION_KEYS)
-    const relatedCollections = collectionKeysForCatalogCrosshair(crosshair.id)
-      .filter((collectionKey) => discoverableCollectionSet.has(collectionKey))
-      .map((collectionKey) => `<a href="${routePath(locale, { type: 'collection', collectionKey })}">${escapeHtml(collectionCopy(locale, collectionKey).label)}</a>`)
-      .join('')
-    const contextualLinks = relatedCollections ? `<nav class="seo-static-links" aria-label="${escapeHtml(localized.detail.compareStyle)}">${relatedCollections}</nav>` : ''
-    const rows = crosshairSettingRows(crosshair, locale)
-    const settings = `<section><h2>${escapeHtml(localized.detail.settings)}</h2><dl>${rows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl></section>`
-    const importSteps = `<section><h2>${escapeHtml(localized.detail.import)}</h2><ol>${localized.detail.importSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>`
-    const codeSource = crosshair.sourceUrl && crosshair.sourceName ? `<p><a href="${escapeHtml(crosshair.sourceUrl)}">${escapeHtml(crosshair.sourceName)}</a>${crosshair.sourceCheckedAt ? ` · ${escapeHtml(reviewCopy(locale).sourceDate)}: <time datetime="${escapeHtml(crosshair.sourceCheckedAt)}">${escapeHtml(crosshair.sourceCheckedAt)}</time> · ${escapeHtml(reviewCopy(locale).sourceNote)}` : ''}</p>` : ''
-    return `<main class="seo-static-shell"><h1>${escapeHtml(detailHeading(locale, crosshair))}</h1><p>${escapeHtml(crosshair.description)}</p>${staticHeroImage(locale, route, crosshair, true)}<code>${escapeHtml(crosshair.code)}</code>${codeSource}<h2>${escapeHtml(localized.detail.bestFor)}</h2><p>${escapeHtml(details.bestFor)}</p><h2>${escapeHtml(localized.detail.tradeoff)}</h2><p>${escapeHtml(details.tradeoff)}</p>${settings}${importSteps}${contextualLinks}${staticTopicLinks(locale)}${staticLinks(locale, related)}</main>`
+    const referenceHtml = staticLinks(locale, related) + staticHeroImage(locale, route, crosshair, true)
+    return renderEntry({ locale, route, current: crosshair, items: localizedCrosshairs, referenceHtml, staticMap: maps.ascent })
   }
   return '<main class="seo-static-shell"><h1>Page not found</h1></main>'
 }
@@ -888,7 +880,7 @@ const { default: PageEntry } = await renderer.ssrLoadModule('/scripts/render-col
   .finally(() => renderer.close())
 
 for (const { id } of catalogCrosshairs) {
-  if (indexableCrosshairIds.includes(id)) continue
+  if (featuredCrosshairIds.includes(id)) continue
   for (const file of profileImages(id)) {
     await mkdir(dirname(resolve(distRoot, file)), { recursive: true })
     await copyFile(resolve(previewRoot(projectRoot, id), file), resolve(distRoot, file))

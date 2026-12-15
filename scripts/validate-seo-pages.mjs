@@ -18,7 +18,7 @@ import { articleCopy } from '../src/seo/articles.js'
 import { seoToolCopy } from '../src/seo/toolContent.js'
 import { collectionKeysForCrosshair, isIndexableRoute, routePath, SEO_ARTICLE_KEYS, SEO_TOOL_KEYS, TRUST_PAGE_KEYS, TRUST_PAGES } from '../src/seo/routes.js'
 import { CONTACT_EMAIL } from '../src/config/contact.js'
-import { TRUST_UPDATED_AT, trustCopy } from '../src/seo/trustContent.js'
+import { trustCopy } from '../src/seo/trustContent.js'
 import { proPlayerProfiles } from '../src/data/proPlayerProfiles.js'
 import { proPlayerHubCopy } from '../src/seo/proPlayerContent.js'
 
@@ -83,7 +83,8 @@ for (const locale of Object.keys(localeRoutes)) {
         '"width":512',
         '"height":512',
         `"email":"${CONTACT_EMAIL}"`,
-        route.type === 'collection' ? 'data-collection-entry'
+        ['home', 'crosshair'].includes(route.type) ? 'data-preview-entry'
+          : route.type === 'collection' ? 'data-collection-entry'
           : route.type === 'article' && !agentDirectory.some(agent => agent.id === route.articleKey)
             ? 'data-article-entry' : '<main class="seo-static-shell">',
         '<h1>',
@@ -103,7 +104,7 @@ for (const locale of Object.keys(localeRoutes)) {
         const contextualCollections = collectionKeysForCrosshair(crosshair.id)
         if (contextualCollections.length) {
           const contextualLabel = escapeHtml(seoCopy(locale).detail.compareStyle)
-          if (!html.includes(`<nav class="seo-static-links" aria-label="${contextualLabel}">`)) {
+          if (!html.includes(`<nav class="seo-detail-context" aria-label="${contextualLabel}">`)) {
             errors.push(`${path}: contextual collection navigation missing from initial HTML`)
           }
         }
@@ -164,7 +165,7 @@ for (const locale of Object.keys(localeRoutes)) {
       if (route.type === 'trust') {
         const page = trustCopy(locale, route.pageKey)
         if (!html.includes('"@type":"BreadcrumbList"')) errors.push(`${path}: trust BreadcrumbList missing`)
-        if (!html.includes(TRUST_UPDATED_AT)) errors.push(`${path}: trust updated date missing`)
+        if (!html.includes(page.updatedAt)) errors.push(`${path}: trust updated date missing`)
         for (const section of page.sections) {
           if (!html.includes(escapeHtml(section.title))) errors.push(`${path}: missing trust section ${section.title}`)
         }

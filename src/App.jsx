@@ -38,6 +38,7 @@ const ImportGuide = lazy(() => import('./components/ImportGuide.jsx'))
 const LazyArticleRoute = lazy(() => import('./components/ArticleRoute.jsx'))
 const LazyCollectionIntro = lazy(() => import('./components/SeoCollectionIntro.jsx'))
 const SeoCollectionDetails = lazy(() => import('./components/SeoCollectionDetails.jsx'))
+const FootprintComparison = lazy(() => import('./components/FootprintComparison.jsx'))
 const PublisherValueSection = lazy(() => import('./components/PublisherValueSection.jsx'))
 const TrustPage = lazy(() => import('./components/TrustPage.jsx'))
 const FreeCrosshairNextStep = lazy(() => import('./components/FreeCrosshairNextStep.jsx'))
@@ -452,7 +453,8 @@ export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage
       if (value) params.set(key, value)
     }
     const queryString = params.toString()
-    window.location.assign(`${localizedRoutePath(nextLanguage, route)}${queryString ? `?${queryString}` : ''}`)
+    const fragment = route.type === 'tool' && route.toolKey === 'comparison' ? window.location.hash : ''
+    window.location.assign(`${localizedRoutePath(nextLanguage, route)}${queryString ? `?${queryString}` : ''}${fragment}`)
   }
 
   const exitFinder = () => {
@@ -495,7 +497,7 @@ export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage
         t={t}
       />
 
-      <main id="top" tabIndex={-1} data-ad-eligible={isAdEligibleRoute(route) ? 'true' : 'false'} className={showFinder ? 'finder-main' : route.type === 'agents' || route.type === 'guide' || route.type === 'article' || route.type === 'trust' || route.type === 'tool' || route.type === 'players' || route.type === 'paid' ? 'guide-main' : ''}>
+      <main id="top" tabIndex={-1} data-ad-eligible={isAdEligibleRoute(route, language) ? 'true' : 'false'} className={showFinder ? 'finder-main' : route.type === 'agents' || route.type === 'guide' || route.type === 'article' || route.type === 'trust' || route.type === 'tool' || route.type === 'players' || route.type === 'paid' ? 'guide-main' : ''}>
         {route.type === 'notFound' ? (
           <section className="not-found-page">
             <span>404</span>
@@ -514,7 +516,7 @@ export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage
         ) : route.type === 'tool' && route.toolKey === 'playbook' ? (
           <LazySection fallback={<RouteLoading label={t('loading.route')} />}><ValorantPlaybookPage locale={language} /></LazySection>
         ) : route.type === 'tool' ? (
-          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairToolsPage locale={language} toolKey={route.toolKey} crosshairs={allCrosshairs} onCopy={copyCrosshair} /></LazySection>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairToolsPage locale={language} toolKey={route.toolKey} crosshairs={route.toolKey === 'comparison' ? allSourceCrosshairs : allCrosshairs} onCopy={copyCrosshair} /></LazySection>
         ) : route.type === 'paid' ? (
           <LazySection fallback={<RouteLoading label={t('loading.route')} />}><FreeCrosshairNextStep locale={language} /></LazySection>
         ) : route.type === 'trust' ? (
@@ -575,10 +577,17 @@ export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage
           />
         )}
 
+        {route.type === 'home' && (
+          <LazySection fallback={null}>
+            <FootprintComparison locale={language} context="home" items={allSourceCrosshairs}
+              background={background} methodOpen={entryState?.methodOpen} changesOpen={entryState?.changesOpen} onCopy={copyCrosshair} copiedId={copiedId} t={t} />
+          </LazySection>
+        )}
         {route.type === 'crosshair' && (
-          <>
-            <LazySection fallback={<RouteLoading label={t('loading.route')} />}><CrosshairSeoDetails crosshair={selected} locale={language} /></LazySection>
-          </>
+          <LazySection fallback={<RouteLoading label={t('loading.route')} />}>
+            <CrosshairSeoDetails crosshair={selected} items={allSourceCrosshairs} locale={language}
+              background={background} methodOpen={entryState?.methodOpen} changesOpen={entryState?.changesOpen} onCopy={copyCrosshair} copiedId={copiedId} t={t} />
+          </LazySection>
         )}
 
         {(route.type === 'home' || route.type === 'catalog' || route.type === 'crosshair' || route.type === 'collection') && (

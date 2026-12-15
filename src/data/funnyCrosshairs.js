@@ -441,7 +441,7 @@ function localizedCopy(index, groupKey, parsed) {
   }))
 }
 
-function localizedSeoDetails(index, groupKey, parsed) {
+function localizedSeoDetails(index, groupKey) {
   return Object.fromEntries(Object.keys(localeNames).map((locale) => {
     const name = localeNames[locale][index]
     const bestLead = {
@@ -453,7 +453,7 @@ function localizedSeoDetails(index, groupKey, parsed) {
     }[locale]
     const bestEnd = locale === 'ja' ? 'に向いています。' : locale === 'zh-CN' ? '。' : '.'
     return [locale, {
-      bestFor: `${bestLead} ${groupCopy[groupKey].bestFor[locale]}${bestEnd} ${setupSummary(locale, parsed)}`,
+      bestFor: `${bestLead} ${groupCopy[groupKey].bestFor[locale]}${bestEnd}`,
       tradeoff: groupCopy[groupKey].tradeoff[locale],
     }]
   }))
@@ -492,7 +492,7 @@ export function buildFunnyCrosshairs(existingCrosshairs = []) {
       useCases: ['funny', 'clips', 'custom-games'],
       tags: ['funny', 'meme', groupKey, colorKey],
       localizedCopy: copy,
-      seoDetails: localizedSeoDetails(index, groupKey, parsed),
+      seoDetails: localizedSeoDetails(index, groupKey),
     })
   })
 
