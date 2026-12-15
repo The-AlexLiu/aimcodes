@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import { catalogCrosshairs, homeFeaturedCrosshairIds, indexableCrosshairIds } from '../data/catalogManifest.js'
+import { catalogCrosshairs, featuredCrosshairIds, homeFeaturedCrosshairIds, indexableCrosshairIds } from '../data/catalogManifest.js'
 import { localizeCrosshair } from '../i18n/translations.js'
 import { parseCrosshairCode } from '../utils/crosshairCode.js'
 import { distinctCatalogCrosshairs, collectionDisplayIds } from '../data/catalogDisplay.js'
 import { searchCatalog } from '../utils/catalogSearch.js'
 
 const catalogOrder = new Map(distinctCatalogCrosshairs.map((item, index) => [item.id, index]))
-const recommendedOrder = new Map(indexableCrosshairIds.map((id, index) => [id, index]))
+const recommendedOrder = new Map(featuredCrosshairIds.map((id, index) => [id, index]))
 
 function hydrateCrosshair(item) {
   try {

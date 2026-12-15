@@ -7,7 +7,7 @@ import {
   crosshairCollectionKeys,
   crosshairCollections,
   indexableCrosshairIds,
-  indexableCrosshairs,
+  featuredCrosshairIds,
 } from '../src/data/catalogManifest.js'
 import { createTranslator, localizeCrosshair } from '../src/i18n/translations.js'
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
@@ -33,8 +33,8 @@ async function validateImage(filePath, expected) {
   }
 }
 
-const imageCrosshairs = indexableCrosshairs
-if (imageCrosshairs.length !== indexableCrosshairIds.length) errors.push(`indexable crosshair image source mismatch: expected ${indexableCrosshairIds.length}`)
+const imageCrosshairs = catalogCrosshairs.filter(item => featuredCrosshairIds.includes(item.id))
+if (imageCrosshairs.length !== featuredCrosshairIds.length) errors.push(`featured crosshair image source mismatch: expected ${featuredCrosshairIds.length}`)
 
 for (const crosshair of imageCrosshairs) {
   const slug = crosshairSlug(crosshair.id)
@@ -103,7 +103,7 @@ for (const locale of Object.keys(localeRoutes)) {
   const t = createTranslator(locale)
   const localizedCrosshairs = catalogCrosshairs.map((item) => localizeCrosshair(item, locale, t))
 
-  for (const crosshairId of indexableCrosshairIds) {
+  for (const crosshairId of featuredCrosshairIds) {
     const crosshair = localizedCrosshairs.find((item) => item.id === crosshairId)
     const route = { type: 'crosshair', crosshairId }
     const metadata = routeMetadata(locale, route, crosshair)
@@ -142,4 +142,4 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`Validated ${catalogCrosshairs.length} deployed preview pairs, ${imageCrosshairs.length} indexable standalone images, ${imageCrosshairs.length + crosshairCollectionKeys.length} required OG images, ${expectedSitemapCount} localized image sitemap pages, and ${expectedSitemapImageCount} image references.`)
+console.log(`Validated ${catalogCrosshairs.length} deployed preview pairs, ${imageCrosshairs.length} featured standalone images, ${imageCrosshairs.length + crosshairCollectionKeys.length} required OG images, ${expectedSitemapCount} localized image sitemap pages, and ${expectedSitemapImageCount} image references.`)

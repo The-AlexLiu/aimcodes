@@ -2,7 +2,7 @@ import { crosshairSettingRows } from '../seo/crosshairSettings.js'
 import { detailCopy, seoCopy } from '../seo/content.js'
 import { collectionCopy } from '../seo/collectionContent.js'
 import { collectionKeysForCrosshair, routePath } from '../seo/routes.js'
-import SeoTopicLinks from './SeoTopicLinks.jsx'
+import FootprintComparison from './FootprintComparison.jsx'
 import { reviewCopy } from '../seo/octoberReviewContent.js'
 
 const sourceLabels = Object.freeze({
@@ -13,7 +13,7 @@ const sourceLabels = Object.freeze({
   ja: 'コードの出典',
 })
 
-export default function CrosshairSeoDetails({ crosshair, locale }) {
+export default function CrosshairSeoDetails({ crosshair, items, locale, background, methodOpen, changesOpen, onCopy, copiedId, t, snapshot = false }) {
   const labels = seoCopy(locale).detail
   const details = detailCopy(locale, crosshair)
   const rows = crosshairSettingRows(crosshair, locale)
@@ -21,23 +21,25 @@ export default function CrosshairSeoDetails({ crosshair, locale }) {
 
   return (
     <section className="seo-detail-content" aria-label={labels.code}>
-      <div className="seo-code-panel">
+      {!snapshot && <div className="seo-code-panel">
         <div>
           <span>{labels.code}</span>
           <code title={crosshair.code}>{crosshair.code}</code>
         </div>
-      </div>
+      </div>}
       {crosshair.sourceUrl && crosshair.sourceName && (
         <p className="seo-detail-source">
           <span>{sourceLabels[locale] || sourceLabels.en}</span>
           <a href={crosshair.sourceUrl} target="_blank" rel="noreferrer">{crosshair.sourceName}</a>
           {crosshair.sourceCheckedAt && <>
             <span>{reviewCopy(locale).sourceDate}: <time dateTime={crosshair.sourceCheckedAt}>{crosshair.sourceCheckedAt}</time></span>
-            <span>{reviewCopy(locale).sourceNote}</span>
+            {crosshair.isPro && <span>{reviewCopy(locale).sourceNote}</span>}
           </>}
         </p>
       )}
 
+      <FootprintComparison locale={locale} context="detail" current={crosshair} items={items} snapshot={snapshot}
+        background={background} methodOpen={methodOpen} changesOpen={changesOpen} onCopy={onCopy} copiedId={copiedId} t={t} />
       <div className="seo-detail-grid">
         <article>
           <h2>{labels.bestFor}</h2>
@@ -70,7 +72,6 @@ export default function CrosshairSeoDetails({ crosshair, locale }) {
           </div>
         </nav>
       )}
-      <SeoTopicLinks locale={locale} />
     </section>
   )
 }

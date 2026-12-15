@@ -31,6 +31,8 @@ import { VIPER_GENERATOR_SETTINGS } from '../data/viperCrosshair.js'
 import { PHOENIX_GENERATOR_SETTINGS } from '../data/phoenixCrosshair.js'
 import { SAGE_GENERATOR_SETTINGS } from '../data/sageCrosshair.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { comparisonParams, readComparison } from '../utils/previewFootprint.js'
+import FootprintComparison from './FootprintComparison.jsx'
 import CrosshairCanvas from './CrosshairCanvas.jsx'
 import { HUSH_GENERATOR_SETTINGS } from '../data/hushCrosshair.js'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
@@ -221,23 +223,48 @@ function CodeTool({ locale, copy, content, mode, crosshairs, onCopy }) {
   )
 }
 
-function Comparison({ copy, crosshairs, onCopy }) {
-  const [leftId, setLeftId] = useState(crosshairs[0]?.id)
-  const [rightId, setRightId] = useState(crosshairs[1]?.id)
-  const [background, setBackground] = useState('ascent')
-  const left = crosshairs.find((item) => item.id === leftId) || crosshairs[0]
-  const right = crosshairs.find((item) => item.id === rightId) || crosshairs[1] || crosshairs[0]
+function Comparison({ locale, copy, crosshairs, onCopy }) {
+  const [state, setState] = useState(() => readComparison(crosshairs, window.location.hash))
+  const { left, right, background, size, colorKey } = state
+  const update = patch => {
+    const next = { ...state, ...patch }
+    const params = comparisonParams([next.left, next.right], next.size, next.background, next.colorKey)
+    window.history.replaceState(window.history.state, '', '#' + params)
+    setState(next)
+  }
+  const setLeftId = id => update({ left: crosshairs.find(item => item.id === id), colorKey: undefined })
+  const setRightId = id => update({ right: crosshairs.find(item => item.id === id) })
   return (
     <div className="comparison-tool">
-      <MapPicker copy={copy} value={background} onChange={setBackground} />
+      <MapPicker copy={copy} value={background} onChange={value => update({ background: value })} />
       <p>{copy.comparisonNote}</p>
       <div className="comparison-grid">
-        {[[copy.left, left, setLeftId], [copy.right, right, setRightId]].map(([label, item, setter]) => <section key={label}>
-          <label className="tool-field"><span>{label}</span><select value={item.id} onChange={(event) => setter(event.target.value)}>{crosshairs.map((crosshair) => <option key={crosshair.id} value={crosshair.id}>{crosshair.shortName}</option>)}</select></label>
-          <Preview item={item} background={background} label={`${label}: ${item.name}`} copy={copy} />
-          <div className="comparison-actions"><strong>{item.name}</strong><button type="button" className="primary-button" onClick={() => onCopy(item, { interactionSource: 'crosshair_comparison' })}>{copy.copy}</button></div>
-        </section>)}
+        {[[copy.left, left, setLeftId], [copy.right, right, setRightId]].map(([label, item, setter]) => {
+          const other = item === left ? right : left
+          const name = item === left && colorKey ? item.shortName + ' · ' + copy.colors[colorKey] : item.name
+          return (
+            <section key={label}>
+              <label className="tool-field">
+                <span>{label}</span>
+                <select value={item.id} onChange={event => setter(event.target.value)}>
+                  {crosshairs.map(crosshair => (
+                    <option key={crosshair.id} value={crosshair.id} disabled={crosshair.id === other.id}>
+                      {crosshair.shortName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Preview item={item} background={background} label={`${label}: ${name}`} copy={copy} />
+              <div className="comparison-actions">
+                <strong>{name}</strong>
+                <button type="button" className="primary-button"
+                  onClick={() => onCopy(item, { interactionSource: 'crosshair_comparison' })}>{copy.copy}</button>
+              </div>
+            </section>
+          )
+        })}
       </div>
+      <FootprintComparison locale={locale} pair={[left, right]} initialSize={size} onSizeChange={value => update({ size: value })} />
     </div>
   )
 }
@@ -251,7 +278,7 @@ export default function CrosshairToolsPage({ locale, toolKey, crosshairs, onCopy
       <header><h1>{content.title}</h1><p>{content.intro}</p></header>
       {toolKey === 'generator' && <Generator copy={copy} onCopy={onCopy} />}
       {(toolKey === 'decoder' || toolKey === 'preview') && <CodeTool key={toolKey} locale={locale} copy={copy} content={content} mode={toolKey} crosshairs={crosshairs} onCopy={onCopy} />}
-      {toolKey === 'comparison' && <Comparison copy={copy} crosshairs={crosshairs} onCopy={onCopy} />}
+      {toolKey === 'comparison' && <Comparison locale={locale} copy={copy} crosshairs={crosshairs} onCopy={onCopy} />}
       <section className="tool-learning-content" aria-labelledby="tool-guide-title">
         <div className="tool-learning-intro">
           <h2 id="tool-guide-title">{content.guideTitle}</h2>

@@ -1,4 +1,8 @@
 import { BrandMark, BrandWordmark } from '../src/components/BrandLogo.jsx'
+import SeoPageIntro from '../src/components/SeoPageIntro.jsx'
+import CrosshairSeoDetails from '../src/components/CrosshairSeoDetails.jsx'
+import { detailHeading } from '../src/seo/content.js'
+import FootprintComparison from '../src/components/FootprintComparison.jsx'
 import EntryLanguageMenu from '../src/components/EntryLanguageMenu.jsx'
 import Icon from '../src/components/Icon.jsx'
 import SeoArticlePage from '../src/components/SeoArticlePage.jsx'
@@ -73,7 +77,48 @@ function CollectionCard({ crosshair, href, displayName, shapeLabel, showCode, t 
   )
 }
 
-export default function PageEntry({ locale, route, items, referenceHtml, staticMap }) {
+// Use a real, selectable profile and SVG on slow connections, before the
+// interactive map, copy controls and customization tools are available.
+function PreviewEntry({ locale, route, current, items, referenceHtml, staticMap }) {
+  const t = createTranslator(locale)
+  const home = route.type === 'home'
+  return (
+    <div className="app-shell" data-locale={locale} data-preview-entry="">
+      <a className="skip-to-content" href="#top">{t('nav.skip')}</a>
+      <CollectionHeader locale={locale} route={route} t={t} />
+      <main id="top" tabIndex={-1}>
+        {home ? <SeoPageIntro type="home" locale={locale} /> : (
+          <div className="crosshair-return-row"><a href={routePath(locale, { type: 'catalog' })}>
+            <Icon name="arrowLeft" size={17} /> {t('nav.explore')}
+          </a></div>
+        )}
+        <section className={`workspace ${home ? 'is-home-preview' : 'is-crosshair-detail'}`} id="preview" aria-label={t('workspace.label')}>
+          <div className="preview-frame">
+            <img src={staticMap} width="914" height="514" alt={t('preview.mapAlt', { map: t('maps.ascent') })} decoding="async" />
+            <StaticPreview crosshair={current} scale={2.25} />
+            <div className="hud-map"><strong>{t('maps.ascent').toLocaleUpperCase(locale)}</strong></div>
+          </div>
+          <aside className="detail-panel">
+            <div className="detail-heading">
+              {home ? <h2>{current.name}</h2> : <h1>{detailHeading(locale, current)}</h1>}
+              <p>{current.description}</p>
+            </div>
+            <div className="seo-code-panel"><div>
+              <span>{t('modal.code')}</span><code>{current.code}</code>
+            </div></div>
+            <a className="secondary-button" href={routePath(locale, { type: 'guide' })}>{t('actions.import')}</a>
+          </aside>
+        </section>
+        {home ? <FootprintComparison locale={locale} context="home" items={items} snapshot /> :
+          <CrosshairSeoDetails locale={locale} crosshair={current} items={items} snapshot />}
+        <div className="collection-reference" dangerouslySetInnerHTML={{ __html: referenceHtml }} />
+      </main>
+    </div>
+  )
+}
+
+export default function PageEntry({ locale, route, items, referenceHtml, staticMap, current }) {
+  if (current) return <PreviewEntry {...{ locale, route, current, items, referenceHtml, staticMap }} />
   const article = route.type === 'article'
   const t = createTranslator(locale)
   return (

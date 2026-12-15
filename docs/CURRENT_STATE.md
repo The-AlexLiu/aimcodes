@@ -1,5 +1,9 @@
 # AimCodes 当前状态
 
+## 2026-12-15 搜索入口与 AdSense 复审准备
+
+本次版本保留全部 548 个来源记录、540 种外观和 3,315 个多语言页面。搜索索引清单与推荐顺序分开，主站点地图 1,537 个网址，其中 1,077 个为准星详情。首页、九个集合、详情及地图对比工具提供中心区域测量，五语关于页提供计算示例和来源说明。首页和详情无需等待脚本即可查看真实预览与代码。待发布版本、生产状态和复审结果须分别核实。操作与回退见 [AdSense 复审清单](ADSENSE_SUBMISSION.md)。
+
 ## 2026-10-20：禁灭英雄页（已授权发布，待正式核验）
 
 专用分支`codex/veto-page-release`，基线`9634439`。新增五语`/valorant-veto/`、四技能官方图标与演示、GIVE THEM NOTHING角色预告、双图灯箱、青蓝色分体护盾准星，复用完整地图/5×/复制/编辑器交互。五语noindex,follow、自canonical、无hreflang、不入Sitemap。用户要求完成后直接发布；来源、验收与正式版本见`docs/VETO_RELEASE_2026-10-20.md`。原混合工作树、名为veto的miks工作树及旧英雄配置全部跳过。
@@ -414,7 +418,7 @@ GA4 新增 `finder_nudge_view`、`finder_nudge_click`、`finder_nudge_dismiss`�
 1. 渲染器有三份副本，尚未实现单一源自动同步。
 2. GA4 已创建事件范围自定义维度 `interaction_source`、`shared_entry`（2026-08-12）以及 `content_type`、`method`（2026-08-21）；均自创建时起采集，不回填历史数据，通常需等待约 24 小时进入标准报表。正式站支持用 `?analytics_optout=1` 将当前内部测试浏览器永久排除，访问 `?analytics_optin=1` 可恢复。
 3. Funny 赢家集群新增 48 个详情后应观察 14–28 天的抓取、收录、展示、复制和分享；未验证信号前不继续无条件扩充该集群，也不顺带开放剩余 152 个详情索引。
-4. AdSense 账号、真实发布商 ID、站点验证码、付款资料和 Google 认证 CMP 尚未配置；不得在仓库中使用占位 `ca-pub-` 或占位 `ads.txt`。
+4. AdSense 已验证站点所有权，根域 `ads.txt` 已授权。广告脚本未上线，复审与正式投放分开验收。
 5. 联系入口已统一为域名邮箱 `contact@aimcodes.com`；邮箱实际收件与回复流程需由站点所有者持续维护。
 6. 职业候选库仍以二手公开来源为研究入口；只有 `data_raw/verified-pro-crosshair-sources.json` 中具备玩家频道控制证据的记录可以发布，候选日期不得描述为 AimCodes 已核验日期。
 7. 每日社媒任务依赖 Buffer、AIHubMix 和 R2 凭据；凭据只在 GitHub Secrets 中维护。任一凭据到期或平台撤销授权时，对应时段会失败但其他平台继续处理，最终配额检查会报警并保留 Actions 报告，不会降级为未检查发布。
@@ -430,10 +434,10 @@ GA4 新增 `finder_nudge_view`、`finder_nudge_click`、`finder_nudge_dismiss`�
 
 ## 推荐后续顺序
 
-1. 创建/进入 AdSense 账号，添加根域 `aimcodes.com`，再把 Google 提供的真实站点验证代码交给开发者安装并提交审核。
-2. GSC 已存在 `sitemap.xml`、`sitemap-crosshairs.xml` 与 `sitemap-images.xml` 提交记录；本轮发布后文件将自动更新为 2,290、1,980 与 2,120 个页面，下一步检查新增原创详情的抓取与 canonical。
+1. 按复审清单核对生产内容和审核状态，审核中不重复请求。
+2. GSC 已存在 `sitemap.xml`、`sitemap-crosshairs.xml` 与 `sitemap-images.xml` 提交记录；当前构建包含 1,537、1,077 与 1,236 个页面，发布后检查抓取与 canonical。
 3. 观察 Tracker、Double Cross、Plus 三个新集合 7/14/28 天的查询、展示、排名和复制；Funny 新增六类主题继续完成 14–28 天观察，未验证信号前不继续无条件扩充。
-4. 通过 AdSense 审核后再配置真实 `ads.txt`、Google 认证 CMP 和少量手动广告位；禁止在反应测试与复制按钮附近投放。
+4. 通过 AdSense 审核后再核实 Google 认证 CMP 和少量手动广告位。禁止在反应测试与复制按钮附近投放。
 
 ## 猎枭英雄页（2026-10-20）
 

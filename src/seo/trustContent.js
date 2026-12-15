@@ -1,3 +1,4 @@
+import { routePath } from './routes.js'
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../config/contact.js'
 import { japaneseTrust } from './japaneseContent.js'
 
@@ -160,13 +161,83 @@ const content = {
   },
 }
 
+const methods = {
+  en: {
+    title: 'How we compare two shapes',
+    steps: [
+      'We read the primary profile from each code and draw it at 1×. We count each pixel touched inside a centered square once, even where lines overlap. Outlines and translucent marks count because they can still change the background.',
+      'Try TenZ and Demon1. In a 6×6 square, the open cross touches 8 of 36 pixels and the outlined dot touches 16. At 12×12 the cross touches 32 of 144 and the dot still touches 16. The extra space brings the arms into view.',
+      'The box is a reference for comparing layouts. It does not measure aim or model an in-game target. Check the color against a light wall and a dark corner at your usual resolution.',
+    ],
+    credits: 'Where the profiles come from',
+    sources: 'We design original variants by changing line length, spacing, outlines and dots. For a profile from another source, the detail page links to the record we used. A player name refers to a dated example. We cannot verify every profile in every game update.',
+    compare: 'Try this comparison', contact: 'Report a mismatch',
+  },
+  es: {
+    title: 'Cómo comparamos dos miras',
+    steps: [
+      'Leemos el perfil principal de cada código y lo dibujamos a 1×. Cada píxel marcado dentro de un cuadrado central cuenta una sola vez, aunque se crucen las líneas. Incluimos los contornos y trazos semitransparentes porque cambian el fondo visible.',
+      'Prueba TenZ y Demon1. En un cuadrado de 6×6, la cruz abierta toca 8 de 36 píxeles y el punto con contorno toca 16. En uno de 12×12, los brazos de la cruz entran en el cuadro y la cifra sube a 32 de 144. El punto sigue en 16.',
+      'El cuadrado sirve para comparar diseños. No mide la puntería ni reproduce un objetivo del juego. Comprueba el color sobre una pared clara y en una esquina oscura con tu resolución habitual.',
+    ],
+    credits: 'De dónde salen los perfiles',
+    sources: 'Creamos variantes propias al ajustar la longitud, la separación, los contornos y los puntos. Si usamos una fuente externa, enlazamos al registro desde la ficha. Los perfiles de jugadores corresponden a una fecha concreta. No podemos probar cada perfil en todas las versiones del juego.',
+    compare: 'Probar esta comparación', contact: 'Avisar de una diferencia',
+  },
+  'pt-BR': {
+    title: 'Como comparamos duas miras',
+    steps: [
+      'Lemos o perfil principal de cada código e desenhamos a mira em 1×. Cada pixel marcado dentro do quadrado central conta uma vez, mesmo se houver sobreposição. Contornos e traços semitransparentes entram na conta porque alteram o fundo visível.',
+      'Teste TenZ e Demon1. No quadrado de 6×6, a cruz aberta toca 8 dos 36 pixels e o ponto com contorno toca 16. Em 12×12, os braços da cruz entram no quadrado e a contagem sobe para 32 dos 144 pixels. O ponto continua em 16.',
+      'O quadrado serve de referência para comparar formatos. Ele não mede a precisão nem simula um alvo do jogo. Confira a cor em uma parede clara e em um canto escuro na resolução que você usa.',
+    ],
+    credits: 'De onde vêm os perfis',
+    sources: 'Criamos variações próprias ajustando comprimento, espaçamento, contornos e pontos. Quando usamos uma fonte externa, a página da mira traz o link para o registro. Perfis de jogadores correspondem a uma data específica. Não conseguimos testar cada um em toda atualização do jogo.',
+    compare: 'Testar esta comparação', contact: 'Informar uma diferença',
+  },
+  'zh-CN': {
+    title: '我们怎么比较两款准星',
+    steps: [
+      '我们读取每段代码的主准星设置，按 1 倍比例画出图形，再数中心方框里有笔画的像素。线条重叠只算一次。描边和半透明线条也会改变背景的观感，所以同样计入。',
+      '以 TenZ 和 Demon1 为例。在 6×6 的方框中，空心十字占了 36 格里的 8 格，带描边的圆点占 16 格。换成 12×12 的方框，十字的四条线都进了框，占到 144 格里的 32 格，圆点仍然占 16 格。',
+      '这个方框只用来比较造型。它不模拟游戏里的目标大小，也不能预测命中率。选好造型后，建议用平时的分辨率，在亮墙和暗角各看一次颜色。',
+    ],
+    credits: '准星代码从哪里来',
+    sources: 'AimCodes 会调整线长、间距、描边和中心点，制作原创造型。引用外部配置时，我们在详情页附上来源。选手署名对应有日期的记录，当前设置可能已经变化。我们无法在游戏的每次更新中逐条实测。',
+    compare: '试试这组对比', contact: '反馈显示差异',
+  },
+  ja: {
+    title: '2つの形を比べる方法',
+    steps: [
+      'コードからプライマリの設定を読み取り、等倍で描画します。中央の枠内で線や点が重なったピクセルは1回だけ数えます。輪郭や半透明の線も背景の見え方を変えるため、集計に含めます。',
+      'TenZとDemon1を比べてみましょう。6×6の枠では、中央が開いた十字は36マスのうち8マス、輪郭付きのドットは16マスにかかります。12×12に広げると十字の線が枠に入り、144マスのうち32マスに増えます。ドットは16マスのままです。',
+      '枠は形を比べるための目安です。ゲーム内の的の大きさを再現したり、命中率を測ったりするものではありません。普段の解像度で、明るい壁と暗い隅の両方で色を確認してください。',
+    ],
+    credits: 'コードの出典',
+    sources: 'AimCodesでは線の長さや間隔、輪郭、中心ドットを調整して独自の形を作ります。外部の設定を使う場合は、詳細ページに出典を掲載します。選手名の付いた設定は記録日のものです。すべてのコードをアップデートごとにゲーム内で試すことはできません。',
+    compare: 'この組み合わせを試す', contact: '違いを報告する',
+  },
+}
+
 export function trustCopy(locale, pageKey) {
-  if (locale === 'ja') {
-    const page = japaneseTrust[pageKey] || japaneseTrust.about
-    return { ...page, sections: cleanPrivacySections(page.sections, locale), updated: '最終更新', related: 'サイト情報', back: 'クロスヘアコードを見る' }
+  const localized = locale === 'ja'
+    ? { ...japaneseTrust, updated: '最終更新', related: 'サイト情報', back: 'クロスヘアコードを見る' }
+    : content[locale] || content.en
+  const page = localized[pageKey] || localized.about
+  const sections = cleanPrivacySections(page.sections, locale)
+  if (pageKey === 'about') {
+    const method = methods[locale] || methods.en
+    sections.splice(1, 0,
+      { title: method.title, paragraphs: method.steps, links: [
+        { label: method.compare, url: routePath(locale, { type: 'tool', toolKey: 'comparison' }) + '#a=tenz&b=demon1' },
+      ] },
+      { title: method.credits, paragraphs: [method.sources], links: [
+        { label: method.contact, url: routePath(locale, { type: 'trust', pageKey: 'contact' }) },
+      ] },
+    )
   }
-  const localized = content[locale] || content.en
-  return { ...localized[pageKey], sections: cleanPrivacySections(localized[pageKey].sections, locale), updated: localized.updated, related: localized.related, back: localized.back }
+  return { ...page, sections, updated: localized.updated, related: localized.related, back: localized.back,
+    updatedAt: pageKey === 'about' ? '2026-12-15' : TRUST_UPDATED_AT }
 }
 
 function cleanPrivacySections(sections, locale) {

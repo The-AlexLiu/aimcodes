@@ -5,7 +5,7 @@ import { isAdEligibleRoute } from '../src/config/adPolicy.js'
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
 import { seoCopy } from '../src/seo/content.js'
 import { isIndexableRoute, routePath, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
-import { TRUST_UPDATED_AT, trustCopy } from '../src/seo/trustContent.js'
+import { trustCopy } from '../src/seo/trustContent.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distRoot = resolve(projectRoot, 'dist')
@@ -18,10 +18,12 @@ const adEligibleCases = [
   [{ type: 'collection', collectionKey: 'pro' }, false],
   [{ type: 'collection', collectionKey: 'meme' }, false],
   [{ type: 'collection', collectionKey: 'funny' }, true],
+  [{ type: 'article', articleKey: 'unpublished' }, false],
+  [{ type: 'collection', collectionKey: 'unpublished' }, false],
   [{ type: 'finder' }, false],
   [{ type: 'notFound' }, false],
   [{ type: 'trust', pageKey: 'about' }, false],
-  [{ type: 'crosshair', crosshairId: 'tenz' }, true],
+  [{ type: 'crosshair', crosshairId: 'tenz' }, false],
   [{ type: 'crosshair', crosshairId: 'non-priority-example' }, false],
 ]
 
@@ -30,6 +32,12 @@ for (const [route, expected] of adEligibleCases) {
 }
 
 for (const locale of Object.keys(localeRoutes)) {
+  for (const collectionKey of ['funny', 'dot', 'meme', 'pro']) {
+    const route = { type: 'collection', collectionKey }
+    if (isAdEligibleRoute(route, locale) !== isIndexableRoute(route, locale)) {
+      errors.push(`${locale}/${collectionKey}: ad eligibility does not respect locale indexing`)
+    }
+  }
   const footer = seoCopy(locale).footer
   for (const key of ['about', 'privacy', 'terms', 'contact', 'independent']) {
     if (!footer[key]?.trim()) errors.push(`${locale}: missing footer trust copy ${key}`)
@@ -42,7 +50,7 @@ for (const locale of Object.keys(localeRoutes)) {
     const html = await readFile(resolve(distRoot, path.slice(1), 'index.html'), 'utf8')
     const expectedRobots = isIndexableRoute({ type: 'trust', pageKey }, locale) ? 'index,follow,max-image-preview:large' : 'noindex,follow'
     if (!html.includes(`<meta name="robots" content="${expectedRobots}"`)) errors.push(`${path}: incorrect robots directive`)
-    if (!html.includes(TRUST_UPDATED_AT)) errors.push(`${path}: missing visible update date`)
+    if (!html.includes(page.updatedAt)) errors.push(`${path}: missing visible update date`)
     if (!html.includes(page.title)) errors.push(`${path}: missing localized trust title`)
   }
 
@@ -72,7 +80,7 @@ try {
   const adsTxt = (await readFile(resolve(distRoot, 'ads.txt'), 'utf8')).trim()
   if (!/^google\.com, pub-\d+, DIRECT, f08c47fec0942fa0$/m.test(adsTxt)) errors.push('ads.txt exists but does not contain a valid Google publisher record')
 } catch {
-  // Correct before approval: a real publisher ID does not exist yet, so no placeholder file is deployed.
+  errors.push('ads.txt is missing or unreadable in the production build')
 }
 
 if (errors.length) {

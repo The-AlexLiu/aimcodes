@@ -1,13 +1,14 @@
+import { geometryChanges } from '../utils/previewFootprint.js'
 import { parseCrosshairCode } from '../utils/crosshairCode.js'
 
 export const decoderExampleId = 'wide-axis-apex'
 
 const settingLabels = {
-  en: { movement: 'Movement error', firing: 'Firing error', dot: 'Center dot', outline: 'Outline', inner: 'Inner lines', outer: 'Outer lines', color: 'Color', on: 'On', off: 'Off', size: 'Size', length: 'Length', horizontal: 'Horizontal length', vertical: 'Vertical length', thickness: 'Thickness', offset: 'Offset' },
-  es: { movement: 'Error de movimiento', firing: 'Error de disparo', dot: 'Punto central', outline: 'Contorno', inner: 'Líneas internas', outer: 'Líneas externas', color: 'Color', on: 'Sí', off: 'No', size: 'Tamaño', length: 'Longitud', horizontal: 'Longitud horizontal', vertical: 'Longitud vertical', thickness: 'Grosor', offset: 'Separación' },
-  'pt-BR': { movement: 'Erro de movimento', firing: 'Erro de disparo', dot: 'Ponto central', outline: 'Contorno', inner: 'Linhas internas', outer: 'Linhas externas', color: 'Cor', on: 'Sim', off: 'Não', size: 'Tamanho', length: 'Comprimento', horizontal: 'Comprimento horizontal', vertical: 'Comprimento vertical', thickness: 'Espessura', offset: 'Espaço' },
-  'zh-CN': { movement: '移动误差', firing: '射击误差', dot: '中心点', outline: '轮廓', inner: '内侧线条', outer: '外侧线条', color: '颜色', on: '开启', off: '关闭', size: '大小', length: '长度', horizontal: '横线长度', vertical: '竖线长度', thickness: '粗细', offset: '间距' },
-  ja: { movement: '移動エラー', firing: '射撃エラー', dot: 'センタードット', outline: '輪郭', inner: '内側ライン', outer: '外側ライン', color: '色', on: 'オン', off: 'オフ', size: 'サイズ', length: '長さ', horizontal: '横の長さ', vertical: '縦の長さ', thickness: '太さ', offset: 'オフセット' },
+  en: { opacity: 'Opacity', movement: 'Movement error', firing: 'Firing error', dot: 'Center dot', outline: 'Outline', inner: 'Inner lines', outer: 'Outer lines', color: 'Color', on: 'On', off: 'Off', size: 'Size', length: 'Length', horizontal: 'Horizontal length', vertical: 'Vertical length', thickness: 'Thickness', offset: 'Offset' },
+  es: { opacity: 'Opacidad', movement: 'Error de movimiento', firing: 'Error de disparo', dot: 'Punto central', outline: 'Contorno', inner: 'Líneas internas', outer: 'Líneas externas', color: 'Color', on: 'Sí', off: 'No', size: 'Tamaño', length: 'Longitud', horizontal: 'Longitud horizontal', vertical: 'Longitud vertical', thickness: 'Grosor', offset: 'Separación' },
+  'pt-BR': { opacity: 'Opacidade', movement: 'Erro de movimento', firing: 'Erro de disparo', dot: 'Ponto central', outline: 'Contorno', inner: 'Linhas internas', outer: 'Linhas externas', color: 'Cor', on: 'Sim', off: 'Não', size: 'Tamanho', length: 'Comprimento', horizontal: 'Comprimento horizontal', vertical: 'Comprimento vertical', thickness: 'Espessura', offset: 'Espaço' },
+  'zh-CN': { opacity: '不透明度', movement: '移动误差', firing: '射击误差', dot: '中心点', outline: '轮廓', inner: '内侧线条', outer: '外侧线条', color: '颜色', on: '开启', off: '关闭', size: '大小', length: '长度', horizontal: '横线长度', vertical: '竖线长度', thickness: '粗细', offset: '间距' },
+  ja: { opacity: '不透明度', movement: '移動エラー', firing: '射撃エラー', dot: 'センタードット', outline: '輪郭', inner: '内側ライン', outer: '外側ライン', color: '色', on: 'オン', off: 'オフ', size: 'サイズ', length: '長さ', horizontal: '横の長さ', vertical: '縦の長さ', thickness: '太さ', offset: 'オフセット' },
 }
 
 const colorAliases = Object.freeze({
@@ -91,5 +92,23 @@ function settingRows(crosshair, settings, labels, locale, showAxes) {
   rows.push([labels.movement, settingEnabled(settings.movementError) ? labels.on : labels.off])
   rows.push([labels.firing, settingEnabled(settings.firingError) ? labels.on : labels.off])
   rows.push([labels.color, localizedColorName(crosshair, locale)])
+  return rows
+}
+
+export function comparisonSettingRows([left, right], locale) {
+  const labels = settingLabels[locale] || settingLabels.en
+  const parse = item => parseCrosshairCode(item.code, { fallbackColor: item.color })
+  const a = parse(left)
+  const b = parse(right)
+  const fields = { horizontalLength: 'horizontal', verticalLength: 'vertical' }
+  const label = value => value ? labels.on : labels.off
+  const rows = geometryChanges(a, b).map(([part, key, first, second]) => {
+    if (key === 'enabled') return [labels[part], label(first), label(second)]
+    return [labels[part] + ' · ' + labels[fields[key] || key], first, second]
+  })
+  if (a.color !== b.color) {
+    const color = item => item.colorKey === 'custom' ? item.color : localizedColorName(item, locale)
+    rows.push([labels.color, color(a), color(b)])
+  }
   return rows
 }

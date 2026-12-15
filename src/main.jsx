@@ -35,6 +35,8 @@ function upgradeEntry(root, entry, mount) {
     focusedQuestion: active.matches('.collection-reference details:not([data-entry-code]) > summary') ? active.textContent.trim() : null,
     codes: new Set(Array.from(root.querySelectorAll('details[data-entry-code][open]'), (item) => item.dataset.entryCode)),
     summaries: new Set(Array.from(root.querySelectorAll('.collection-reference details[open] > summary, .seo-article-faq details[open] > summary'), (item) => item.textContent.trim())),
+    changesOpen: !!root.querySelector('.footprint-changes[open]'),
+    methodOpen: !!root.querySelector('.footprint-method[open]'),
     topicsOpen: !!root.querySelector('.seo-topic-links details[open]'),
     languageOpen: !!root.querySelector('.entry-language[open]'),
   }
@@ -76,8 +78,11 @@ if (!redirectLegacyLanguageUrl() && !redirectLegacyAppUrl()) {
     </StrictMode>,
   )
 
+  const preview = root.querySelector('[data-preview-entry]')
   const entry = root.querySelector('[data-collection-entry], [data-article-entry]')
-  if (entry) {
+  if (preview) {
+    afterEntryPress(preview, () => upgradeEntry(root, preview, entryState => mount({ entryState })))
+  } else if (entry) {
     // Retain the readable first view until the matching interactive component is ready.
     const article = entry.hasAttribute('data-article-entry')
     const component = article ? import('./components/SeoArticlePage.jsx') : import('./components/SeoCollectionIntro.jsx')

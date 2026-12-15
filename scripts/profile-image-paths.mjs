@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { indexableCrosshairIds } from '../src/data/catalogManifest.js'
+import { featuredCrosshairIds } from '../src/data/catalogManifest.js'
 import { crosshairSlug } from '../src/seo/routes.js'
 
 // Keep public product previews independent of the editorial indexing policy.
@@ -11,5 +11,5 @@ export function profileImages(id) {
 }
 
 export function previewRoot(projectRoot, id) {
-  return resolve(projectRoot, indexableCrosshairIds.includes(id) ? 'public' : '.cache/aimcodes/previews')
+  return resolve(projectRoot, featuredCrosshairIds.includes(id) ? 'public' : '.cache/aimcodes/previews')
 }

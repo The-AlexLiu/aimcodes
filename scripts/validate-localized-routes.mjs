@@ -71,6 +71,10 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
         }
       } else if (route.type === 'collection') {
         if (!html.includes('data-collection-entry') || html.includes('<main class="seo-static-shell">')) errors.push(`${path}: missing immediately visible collection entry`)
+      } else if (route.type === 'home' || route.type === 'crosshair') {
+        if (!html.includes('data-preview-entry') || !html.includes('class="preview-frame"') ||
+            !html.includes('class="footprint"') || !html.includes('class="crosshair-canvas"') ||
+            html.includes('aimcodes-show-static-fallback')) errors.push(`${path}: missing immediately visible profile preview`)
       } else {
         if (!html.includes('<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>')) errors.push(`${path}: missing no-script fallback`)
       }

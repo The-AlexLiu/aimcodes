@@ -1,4 +1,4 @@
-import { TRUST_UPDATED_AT, trustCopy } from '../seo/trustContent.js'
+import { trustCopy } from '../seo/trustContent.js'
 import { routePath, TRUST_PAGE_KEYS } from '../seo/routes.js'
 
 export default function TrustPage({ locale, pageKey }) {
@@ -10,7 +10,7 @@ export default function TrustPage({ locale, pageKey }) {
 
         <h1>{content.title}</h1>
         <p>{content.intro}</p>
-        <time dateTime={TRUST_UPDATED_AT}>{content.updated}: {TRUST_UPDATED_AT}</time>
+        <time dateTime={content.updatedAt}>{content.updated}: {content.updatedAt}</time>
       </header>
 
       <div className="trust-sections">
@@ -26,7 +26,7 @@ export default function TrustPage({ locale, pageKey }) {
               {section.links?.length > 0 && (
                 <div className="trust-links">
                   {section.links.map((link) => (
-                    <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                    <a key={link.url} href={link.url} target={link.url.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">{link.label}</a>
                   ))}
                 </div>
               )}
