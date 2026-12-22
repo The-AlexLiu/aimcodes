@@ -195,7 +195,12 @@ export const crosshairCollections = Object.freeze({
     slug: 'one-tap-crosshairs',
     keyword: 'valorant one tap crosshair',
     priority: 'P0',
-    crosshairIds: Object.freeze(['aspas-dot', 'demon1', 'scream-dot', 'forsaken', 'less', 'needle-cyan', 'pin-white', 'vcrdb-dot', ...indexedFamilyIds('tapDot'), ...indexedFamilyIds('pinpoint')]),
+    // Static sights for three distinct ways to line up the first shot. The
+    // larger sets of supported dots remain available in the dot collection.
+    crosshairIds: Object.freeze([
+      'aspas-dot', 'demon1', 'scream-dot', 'forsaken', 'less', 'needle-cyan', 'pin-white', 'vcrdb-dot',
+      'tenz', 'micro-gap-bolt', 'micro-gap-drift', 'compact-cross-apex', 'cned', 'open-cross-apex',
+    ]),
   }),
   vandal: Object.freeze({
     slug: 'vandal-crosshairs',
@@ -211,7 +216,10 @@ export const crosshairCollections = Object.freeze({
   }),
   sheriff: Object.freeze({
     slug: 'sheriff-crosshairs',
-    crosshairIds: Object.freeze(['aspas-dot', 'demon1', 'scream-dot', 'small-dot-thick', 'needle-cyan', ...indexedFamilyIds('tapDot', 8), ...indexedFamilyIds('pinpoint', 8)]),
+    crosshairIds: Object.freeze([
+      'aspas-dot', 'demon1', 'scream-dot', 'small-dot-thick', 'needle-cyan',
+      'wide-axis-drift', 'tall-axis-glide', 'open-cross-bolt', 'compact-cross-echo', 'micro-gap-echo', 'outer-mark-apex',
+    ]),
   }),
   visibility: Object.freeze({
     slug: 'low-visibility-crosshairs',

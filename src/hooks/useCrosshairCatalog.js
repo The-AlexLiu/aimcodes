@@ -4,6 +4,7 @@ import { localizeCrosshair } from '../i18n/translations.js'
 import { parseCrosshairCode } from '../utils/crosshairCode.js'
 import { distinctCatalogCrosshairs, collectionDisplayIds } from '../data/catalogDisplay.js'
 import { searchCatalog } from '../utils/catalogSearch.js'
+import { relatedProfiles } from '../utils/profileAlternatives.js'
 
 const catalogOrder = new Map(distinctCatalogCrosshairs.map((item, index) => [item.id, index]))
 const recommendedOrder = new Map(featuredCrosshairIds.map((id, index) => [id, index]))
@@ -95,10 +96,7 @@ export function useCrosshairCatalog({
   if (route.type === 'crosshair') {
     const indexed = indexableCrosshairIds.map((id) => allCrosshairs.find((item) => item.id === id))
       .filter((item) => item && item.id !== route.crosshairId)
-    const sameCategory = indexed.filter((item) => item.category === (routeCrosshair?.category || ''))
-    displayedCrosshairs = [...sameCategory, ...indexed]
-      .filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index)
-      .slice(0, 6)
+    displayedCrosshairs = relatedProfiles(routeCrosshair, indexed)
   }
 
   const selectedBase = route.type !== 'crosshair' && visibleCrosshairs.length && !visibleCrosshairs.some((item) => item.id === storedSelected.id)

@@ -132,7 +132,7 @@ export default function PageEntry({ locale, route, items, referenceHtml, staticM
         ) : (
           <>
             <SeoCollectionIntro locale={locale} collectionKey={route.collectionKey} crosshairs={items}
-              count={items.length} t={t} Card={CollectionCard} />
+              count={items.length} t={t} staticMap={staticMap} Card={CollectionCard} />
             <div className="collection-reference" dangerouslySetInnerHTML={{ __html: referenceHtml }} />
           </>
         )}

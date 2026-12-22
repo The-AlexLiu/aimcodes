@@ -41,6 +41,7 @@ import { trustCopy } from './trustContent.js'
 import { seoToolCopy } from './toolContent.js'
 import { proPlayerHubCopy } from './proPlayerContent.js'
 import { comparisonPairs } from '../utils/previewFootprint.js'
+import { getCatalogCrosshair } from '../data/catalogManifest.js'
 import { HOME_PREVIEW, homePreviewAlt } from './homePreview.js'
 
 export const SITE_ORIGIN = 'https://aimcodes.com'
@@ -160,13 +161,18 @@ export const SEO_ROUTE_UPDATED_AT = Object.freeze({
     `${locale}:home:`, `${locale}:catalog:`, `${locale}:crosshair:`, `${locale}:tool:comparison`, `${locale}:trust:about`,
     ...Object.keys(comparisonPairs).filter(key => key !== 'home').map(key => `${locale}:collection:${key}`),
   ].map(key => [key, '2026-12-15']))),
+  ...Object.fromEntries(Object.keys(localeRoutes).flatMap(locale => [
+    'collection:dot', 'collection:oneTap', 'collection:sheriff', 'collection:centerDot',
+    'collection:small', 'collection:headshot', 'collection:funny', 'collection:pink', 'article:stretched',
+  ].map(key => [`${locale}:${key}`, '2026-12-22']))),
 })
 
 export function routeContentUpdatedAt(locale, route) {
   const pageDate = SEO_ROUTE_UPDATED_AT[routeUpdateKey(locale, route)]
   if (['catalog', 'crosshair', 'finder'].includes(route.type)) {
     const templateDate = SEO_ROUTE_UPDATED_AT[`${locale}:${route.type}:`] || '2026-11-13'
-    return pageDate && pageDate > templateDate ? pageDate : templateDate
+    const fitDate = route.type === 'crosshair' && getCatalogCrosshair(route.crosshairId)?.designFamily ? '2026-12-22' : ''
+    return [pageDate || '', templateDate, fitDate].sort().at(-1)
   }
   return pageDate || SEO_CONTENT_UPDATED_AT
 }

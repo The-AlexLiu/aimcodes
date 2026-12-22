@@ -1,5 +1,6 @@
 @import './components/collectionCodePicks.css';
 @import './components/footprint.css';
+@import './components/profileChoices.css';
 :root {
   color-scheme: dark;
   --bg: #0b1117;

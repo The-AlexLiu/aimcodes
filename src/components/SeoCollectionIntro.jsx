@@ -1,13 +1,15 @@
 import FootprintComparison from './FootprintComparison.jsx'
+import ProfileTrial from './ProfileTrial.jsx'
 import CrosshairCard from './CrosshairCard.jsx'
 import SeoEntryHelp from './SeoEntryHelp.jsx'
 import { routePath } from '../seo/routes.js'
 import { collectionCopy } from '../seo/collectionContent.js'
 import { canQuickCopy } from '../seo/dotSelectionContent.js'
+import { trialCopy } from '../seo/trialCopy.js'
 import SeoTopicLinks from './SeoTopicLinks.jsx'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 
-export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, copiedId, onCopy, onSelect, count, t, entryState, Card = CrosshairCard }) {
+export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, copiedId, onCopy, onSelect, count, t, entryState, staticMap, Card = CrosshairCard }) {
   const content = collectionCopy(locale, collectionKey)
 
   const groups = content.quickPickGroups || [{ title: content.quickPicksTitle, picks: content.quickPicks }]
@@ -20,6 +22,11 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
 
       <h1>{content.title}</h1>
       <p>{content.intro}</p>
+      {['pink', 'funny'].includes(collectionKey) && (
+        <a className="collection-jump" href={collectionKey === 'pink' ? '#trial' : '#collection'}>
+          {trialCopy[locale].shortcuts[collectionKey]} ↓
+        </a>
+      )}
       {content.featuredCodes && (
         <section className="article-featured-codes collection-code-picks">
           <h2>{content.featuredCodes.title}</h2>
@@ -51,7 +58,10 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
                 copied={copiedId === pick.id} onSelect={onSelect} onCopy={onCopy} t={t} />
             })}</div>
             {group.guide && (
-              <a className="collection-guide" href={routePath(locale, { type: 'article', articleKey: 'makeDot' })}>{group.guide} →</a>
+              <>
+                <a className="collection-guide" href={routePath(locale, { type: 'article', articleKey: 'makeDot' })}>{group.guide} →</a>
+                {collectionKey === 'dot' && <a className="collection-jump" href="#trial">{trialCopy[locale].shortcuts.dot} ↓</a>}
+              </>
             )}
           </section>
         ) : <section key={group.title} className="seo-quick-picks" aria-label={group.title}>
@@ -95,6 +105,10 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
       {['dot', 'best'].includes(collectionKey) && <SeoEntryHelp locale={locale} />}
       <FootprintComparison locale={locale} context={collectionKey} items={crosshairs} snapshot={!onCopy} methodOpen={entryState?.methodOpen} changesOpen={entryState?.changesOpen}
         t={t} onCopy={hasPreviews ? undefined : onCopy} copiedId={copiedId} />
+      {['dot', 'pink'].includes(collectionKey) && (
+        <ProfileTrial mode={collectionKey} key={collectionKey} locale={locale} staticMap={staticMap} onCopy={onCopy}
+          copiedId={copiedId} t={t} entryState={entryState} />
+      )}
       {!content.featuredCodes && <SeoTopicLinks initiallyOpen={entryState?.topicsOpen} locale={locale} activeCollection={collectionKey} collectionKeys={content.introCollectionKeys} />}
     </section>
   )

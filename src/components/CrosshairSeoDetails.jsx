@@ -1,9 +1,12 @@
 import { crosshairSettingRows } from '../seo/crosshairSettings.js'
-import { detailCopy, seoCopy } from '../seo/content.js'
+import { seoCopy } from '../seo/content.js'
 import { collectionCopy } from '../seo/collectionContent.js'
 import { collectionKeysForCrosshair, routePath } from '../seo/routes.js'
 import FootprintComparison from './FootprintComparison.jsx'
 import { reviewCopy } from '../seo/octoberReviewContent.js'
+import { fitLabels, profileFit } from '../seo/profileFit.js'
+import { profileAlternatives } from '../utils/profileAlternatives.js'
+import { comparisonParams } from '../utils/previewFootprint.js'
 
 const sourceLabels = Object.freeze({
   en: 'Code source',
@@ -13,9 +16,46 @@ const sourceLabels = Object.freeze({
   ja: 'コードの出典',
 })
 
+function ProfileChoices({ crosshair, items, locale, background, details }) {
+  const labels = fitLabels[locale]
+  const { options } = profileAlternatives(crosshair)
+  const original = items.find(item => item.id === crosshair.id)
+  const color = original.code !== crosshair.code ? crosshair.colorKey : undefined
+  const edit = new URLSearchParams({ profile: crosshair.id })
+  if (color) edit.set('color', color)
+  const generator = routePath(locale, { type: 'tool', toolKey: 'generator' })
+  const comparison = routePath(locale, { type: 'tool', toolKey: 'comparison' })
+  return (
+    <>
+      <article className="profile-choices">
+        <h2>{labels.size}</h2>
+        <p>{details.bestFor}</p>
+        <p>{details.tradeoff}</p>
+        <a className="profile-edit" href={generator + '#' + edit}>{labels.edit} →</a>
+      </article>
+      <article className="profile-choices">
+        <h2>{labels.compare}</h2>
+        <div className="profile-options">
+          {options.map(({ id, field, before, after }) => {
+            const other = items.find(item => item.id === id)
+            const params = comparisonParams([crosshair, other], 6, background, color)
+            return (
+              <a href={comparison + '#' + params} key={id}>
+                <span>{labels[field][Number(after > before)]}<small>{other.shortName}</small></span>
+                <strong>{before} → {after} px</strong>
+              </a>
+            )
+          })}
+        </div>
+        <p>{labels.note}</p>
+      </article>
+    </>
+  )
+}
+
 export default function CrosshairSeoDetails({ crosshair, items, locale, background, methodOpen, changesOpen, onCopy, copiedId, t, snapshot = false }) {
   const labels = seoCopy(locale).detail
-  const details = detailCopy(locale, crosshair)
+  const details = profileFit(locale, crosshair)
   const rows = crosshairSettingRows(crosshair, locale)
   const relatedCollections = collectionKeysForCrosshair(crosshair.id)
 
@@ -41,14 +81,20 @@ export default function CrosshairSeoDetails({ crosshair, items, locale, backgrou
       <FootprintComparison locale={locale} context="detail" current={crosshair} items={items} snapshot={snapshot}
         background={background} methodOpen={methodOpen} changesOpen={changesOpen} onCopy={onCopy} copiedId={copiedId} t={t} />
       <div className="seo-detail-grid">
-        <article>
-          <h2>{labels.bestFor}</h2>
-          <p>{details.bestFor}</p>
-        </article>
-        <article>
-          <h2>{labels.tradeoff}</h2>
-          <p>{details.tradeoff}</p>
-        </article>
+        {crosshair.designFamily ? (
+          <ProfileChoices crosshair={crosshair} items={items} locale={locale} background={background} details={details} />
+        ) : (
+          <>
+            <article>
+              <h2>{labels.bestFor}</h2>
+              <p>{details.bestFor}</p>
+            </article>
+            <article>
+              <h2>{labels.tradeoff}</h2>
+              <p>{details.tradeoff}</p>
+            </article>
+          </>
+        )}
         <article>
           <h2>{labels.settings}</h2>
           <dl>
