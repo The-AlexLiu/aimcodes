@@ -453,7 +453,8 @@ export default function App({ CollectionIntro = LazyCollectionIntro, ArticlePage
       if (value) params.set(key, value)
     }
     const queryString = params.toString()
-    const fragment = route.type === 'tool' && route.toolKey === 'comparison' ? window.location.hash : ''
+    const keepProfile = route.toolKey === 'generator' && window.location.hash.startsWith('#profile=')
+    const fragment = route.type === 'tool' && (route.toolKey === 'comparison' || keepProfile) ? window.location.hash : ''
     window.location.assign(`${localizedRoutePath(nextLanguage, route)}${queryString ? `?${queryString}` : ''}${fragment}`)
   }
 

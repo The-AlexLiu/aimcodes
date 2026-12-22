@@ -1,4 +1,6 @@
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
+import { collectionChoices } from '../src/seo/collectionChoices.js'
+import { relatedProfiles } from '../src/utils/profileAlternatives.js'
 import { decoderExampleId, decodedSettingRows } from '../src/seo/crosshairSettings.js'
 import { enableEntryCopy } from './collection-entry-copy.mjs'
 import { SHAREABLE_MAPS } from '../src/utils/shareLinks.js'
@@ -88,11 +90,8 @@ import {
 } from '../src/data/catalogManifest.js'
 import { createTranslator, localizeCrosshair } from '../src/i18n/translations.js'
 import { DEFAULT_LOCALE, localeRoutes } from '../src/i18n/localeRoutes.js'
-import {
-  detailCopy,
-  detailHeading,
-  seoCopy,
-} from '../src/seo/content.js'
+import { detailHeading, seoCopy } from '../src/seo/content.js'
+import { profileFit } from '../src/seo/profileFit.js'
 import { collectionCopy } from '../src/seo/collectionContent.js'
 import { createServer } from 'vite'
 import { createElement } from 'react'
@@ -416,7 +415,7 @@ function structuredData(locale, route, crosshair, localizedCrosshairs) {
       mainEntity: {
         '@type': 'CreativeWork',
         name: detailHeading(locale, crosshair),
-        description: detailCopy(locale, crosshair).bestFor,
+        description: profileFit(locale, crosshair).bestFor,
         text: crosshair.code,
         ...(crosshair.sourceUrl ? { citation: crosshair.sourceUrl } : {}),
       },
@@ -528,6 +527,18 @@ function staticEntryHelp(locale) {
 function staticAgentBreadcrumb(locale, name) {
   const copy = breadcrumbCopy(locale)
   return `<nav aria-label="${escapeHtml(copy.breadcrumb)}"><a href="${routePath(locale, { type: 'home' })}">${escapeHtml(copy.home)}</a> / <a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(copy.agents)}</a> / <span aria-current="page">${escapeHtml(name)}</span></nav>`
+}
+
+function staticCollectionLinks(locale, key, items) {
+  const choices = collectionChoices(locale, key, items)
+  if (!choices) return staticLinks(locale, items)
+  const groups = choices.groups.map(({ label, items }) => {
+    const links = items.map(item => `<li><a href="${routePath(locale, { type: 'crosshair', crosshairId: item.id })}">${escapeHtml(item.shortName)}</a></li>`).join('')
+    return `<section><h2>${escapeHtml(label)}</h2><ul class="seo-static-links">${links}</ul></section>`
+  }).join('')
+  const more = choices.moreDots ? `<a href="${routePath(locale, { type: 'collection', collectionKey: 'dot' })}">${escapeHtml(choices.moreDots)} →</a>` : ''
+  const target = key === 'funny' ? ' id="collection" tabindex="-1"' : ''
+  return `<div class="collection-choices"${target}><p>${escapeHtml(choices.hint)}</p>${more}</div>${groups}${staticLinks(locale, choices.other)}`
 }
 
 function staticLinks(locale, items) {
@@ -651,7 +662,9 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
       .filter((key) => discoverableCollectionSet.has(key))
       .map((key) => `<a href="${routePath(locale, { type: 'collection', collectionKey: key })}">${escapeHtml(collectionCopy(locale, key).label)}</a>`).join('')
     const topicNav = introLinks ? `<nav aria-label="${escapeHtml(localized.topics.title)}">${introLinks}</nav>` : ''
-    const collectionList = staticLinks(locale, route.collectionKey === 'funny' ? items.slice(12) : items)
+    // Featured cards retain their previews and codes. The theme index below
+    // also includes those cards so each theme works without the app bundle.
+    const collectionList = staticCollectionLinks(locale, route.collectionKey, items)
     const related = `${(collection.relatedCollectionKeys || []).filter((relatedCollectionKey) => discoverableCollectionSet.has(relatedCollectionKey)).map((relatedCollectionKey) => `<a href="${routePath(locale, { type: 'collection', collectionKey: relatedCollectionKey })}">${escapeHtml(collectionCopy(locale, relatedCollectionKey).title)}</a>`).join('')}${(collection.relatedArticleKeys || []).map((articleKey) => `<a href="${routePath(locale, { type: 'article', articleKey })}">${escapeHtml(articleCopy(locale, articleKey).title)}</a>`).join('')}${(collection.relatedToolKeys || []).map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')}`
     const faq = collection.faq.map(([question, answer]) => `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('')
     const gallery = route.collectionKey === 'funny' ? staticCrosshairCards(locale, items.slice(0, 12), collection.gridTitle, { preserveOpenCode: true }) : ''
@@ -659,7 +672,7 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
       ? `<section id="collection"><h2>All circle crosshairs</h2>${collectionList}</section>${topicNav}`
       : collectionList
     const referenceHtml = `${gallery}${list}<section>${body}</section>${selection}${settings}<section><h2>${escapeHtml(staticFaqLabel(locale))}</h2>${faq}</section><nav class="seo-static-links">${related}</nav>${staticHeroImage(locale, route, null, true)}`
-    return renderEntry({ locale, route, items, referenceHtml })
+    return renderEntry({ locale, route, items, referenceHtml, staticMap: maps.ascent })
   }
   if (route.type === 'finder') {
     return `<main class="seo-static-shell"><h1>${escapeHtml(createTranslator(locale)('finder.title'))}</h1><p>${escapeHtml(localized.meta.finderDescription)}</p><h2>${escapeHtml(createTranslator(locale)('finder.testBriefLabel'))}</h2><p>${escapeHtml(createTranslator(locale)('finder.subtitle'))}</p><p>${escapeHtml(createTranslator(locale)('finder.legendReady'))} · ${escapeHtml(createTranslator(locale)('finder.legendEarly'))}</p><a href="${routePath(locale, { type: 'catalog' })}">${escapeHtml(localized.footer.browse)}</a></main>`
@@ -837,10 +850,7 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
   if (route.type === 'crosshair' && crosshair) {
     const indexableItems = indexableCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id))
       .filter((item) => item && item.id !== crosshair.id)
-    const related = [
-      ...indexableItems.filter((item) => item.category === crosshair.category),
-      ...indexableItems,
-    ].filter((item, index, items) => items.findIndex((candidate) => candidate.id === item.id) === index).slice(0, 6)
+    const related = relatedProfiles(crosshair, indexableItems)
     const referenceHtml = staticLinks(locale, related) + staticHeroImage(locale, route, crosshair, true)
     return renderEntry({ locale, route, current: crosshair, items: localizedCrosshairs, referenceHtml, staticMap: maps.ascent })
   }

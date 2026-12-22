@@ -52,6 +52,11 @@ function upgradeEntry(root, entry, mount) {
   const language = !!active.closest('.entry-language')
   const codeId = active.closest('[data-entry-code]')?.dataset.entryCode
   const copyId = active.dataset.entryCopy
+  // A shortcut can land on the static theme index or trial during download.
+  // Keep its destination in view when the interactive cards replace it.
+  const jump = active.closest('#collection[tabindex]:target, #trial:target')
+  // The browser may still be scrolling towards a target below the viewport.
+  const followJump = jump && jump.getBoundingClientRect().top >= 0
   const selection = window.getSelection()
   const selectedCode = codeId && !selection?.isCollapsed && active.nextElementSibling?.contains(selection?.anchorNode)
   flushSync(() => mount(entryState))
@@ -62,8 +67,18 @@ function upgradeEntry(root, entry, mount) {
   const matchingSummary = Array.from(root.querySelectorAll('summary')).find((item) => item.textContent.trim() === label)
   const copyButton = copyId && root.querySelector(`button[data-entry-copy="${CSS.escape(copyId)}"]`)
   const match = link ? matchingLink : copyButton || codeSummary || languageControl || matchingSummary || matchingLink
-  const nextFocus = match || root.querySelector('#top')
+  const destination = jump && root.querySelector('#' + jump.id)
+  const nextFocus = (jump === active && destination) || match || root.querySelector('#top')
   nextFocus?.focus({ preventScroll: true })
+  if (followJump && destination) {
+    destination.scrollIntoView({ behavior: 'instant' })
+    // A pending frame of the old smooth scroll can still move the new page.
+    window.requestAnimationFrame(() => {
+      if (document.activeElement === nextFocus && destination.isConnected) {
+        destination.scrollIntoView({ behavior: 'instant' })
+      }
+    })
+  }
   if (selectedCode && codeSummary) window.getSelection()?.selectAllChildren(codeSummary.nextElementSibling)
 }
 

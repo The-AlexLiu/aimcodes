@@ -6,6 +6,7 @@ import { DISCOVERABLE_COLLECTION_KEYS, routePath } from '../seo/routes.js'
 import CrosshairStatisticsPanel from './CrosshairStatisticsPanel.jsx'
 import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 import CrosshairColorComparison from './CrosshairColorComparison.jsx'
+import ProfileTrial from './ProfileTrial.jsx'
 
 export default function SeoArticlePage({
   locale, articleKey, crosshairs, onCopy, copiedId, onSelect, t, entryState,
@@ -84,6 +85,8 @@ export default function SeoArticlePage({
       </div>
 
       {articleKey === 'statistics' && <CrosshairStatisticsPanel locale={locale} />}
+      {articleKey === 'stretched' && <ProfileTrial mode="stretched" locale={locale} staticMap={staticMap}
+        onCopy={onCopy} copiedId={copiedId} t={t} entryState={entryState} />}
       {content.colorComparison && <CrosshairColorComparison locale={locale} comparison={content.colorComparison} staticMap={staticMap} StaticPreview={StaticPreview}
         crosshair={crosshairs.find((item) => item.id === content.colorComparison.crosshairId)} />}
 

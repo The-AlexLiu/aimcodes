@@ -69,7 +69,7 @@ for (const locale of Object.keys(localeRoutes)) {
     for (const id of page.recommendedCrosshairIds) assert.ok(indexableCrosshairIds.includes(id))
     const hasWidePresets = key === 'stretched' && (locale === 'en' || locale === 'pt-BR')
     const hasYellowComparison = locale === 'en' && key === 'yellowEnemies'
-    assert.equal(routeContentUpdatedAt(locale, { type: 'article', articleKey: key }), hasYellowComparison ? '2026-12-13' : hasWidePresets ? '2026-11-27' : '2026-09-04')
+    assert.equal(routeContentUpdatedAt(locale, { type: 'article', articleKey: key }), hasYellowComparison ? '2026-12-13' : key === 'stretched' ? '2026-12-22' : '2026-09-04')
     if (hasYellowComparison) {
       const { crosshairId, variants } = page.colorComparison
       const { code } = getCatalogCrosshair(crosshairId)

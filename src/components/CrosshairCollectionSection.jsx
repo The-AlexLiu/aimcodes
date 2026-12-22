@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BrandMark } from './BrandLogo.jsx'
 import CatalogControls from './CatalogControls.jsx'
 import CrosshairCard from './CrosshairCard.jsx'
@@ -5,6 +6,7 @@ import Icon from './Icon.jsx'
 import { funnyGridTitle } from '../seo/collectionLabels.js'
 import { seoCopy } from '../seo/content.js'
 import { routePath } from '../seo/routes.js'
+import { collectionChoices } from '../seo/collectionChoices.js'
 
 export default function CrosshairCollectionSection({
   locale,
@@ -30,15 +32,20 @@ export default function CrosshairCollectionSection({
 }) {
   const circleList = locale === 'en' && route.type === 'collection' && route.collectionKey === 'circle'
   const isHome = route.type === 'home'
-  const count = route.type === 'catalog' ? visibleCrosshairs.length : displayedCrosshairs.length
+  const choices = route.type === 'collection' && collectionChoices(locale, route.collectionKey, displayedCrosshairs)
+  const [selection, setSelection] = useState(null)
+  const group = selection?.key === route.collectionKey ? selection?.index : undefined
+  const gallery = choices?.groups?.[group]?.items || displayedCrosshairs
+  const count = route.type === 'catalog' ? visibleCrosshairs.length : gallery.length
 
   return (
-    <section className={`collection-section ${isHome ? 'is-home' : route.type === 'catalog' ? 'is-catalog' : ''}`} id="collection" aria-labelledby="crosshair-collection-title">
+    <section className={`collection-section ${isHome ? 'is-home' : route.type === 'catalog' ? 'is-catalog' : ''}`}
+      id="collection" tabIndex={route.collectionKey === 'funny' ? -1 : undefined} aria-labelledby="crosshair-collection-title">
       {route.type === 'collection' ? (
         <div className="catalog-summary">
           <h2 id="crosshair-collection-title">{circleList ? 'All circle crosshairs' : route.collectionKey === 'funny' ? funnyGridTitle(locale) : t('collection.title')}</h2>
-          <span>{t(displayedCrosshairs.length === 1 ? 'collection.countOne' : 'collection.countMany', { count: displayedCrosshairs.length })}</span>
-          <button type="button" onClick={() => onRandom(displayedCrosshairs, 'collection_random')}>
+          <span aria-live="polite">{t(count === 1 ? 'collection.countOne' : 'collection.countMany', { count })}</span>
+          <button type="button" onClick={() => onRandom(gallery, 'collection_random')}>
             <Icon name="rotate" size={16} /> {t('actions.random')}
           </button>
         </div>
@@ -85,10 +92,27 @@ export default function CrosshairCollectionSection({
         />
       )}
 
-      {displayedCrosshairs.length > 0 ? (
+      {choices && (
+        <div className="collection-choices">
+          <p>{choices.hint}</p>
+          <div role="group" aria-labelledby="crosshair-collection-title">
+            <button type="button" aria-pressed={group === undefined} onClick={() => setSelection(null)}>
+              {choices.all} <span>{displayedCrosshairs.length}</span>
+            </button>
+            {choices.groups.map(({ label, items }, index) => (
+              <button type="button" key={label} aria-pressed={index === group}
+                onClick={() => setSelection({ key: route.collectionKey, index })}>
+                {label} <span>{items.length}</span>
+              </button>
+            ))}
+          </div>
+          {choices.moreDots && <a href={routePath(locale, { type: 'collection', collectionKey: 'dot' })}>{choices.moreDots} →</a>}
+        </div>
+      )}
+      {gallery.length > 0 ? (
         <>
           <div className="crosshair-grid">
-            {displayedCrosshairs.map((item) => (
+            {gallery.map((item) => (
               <CrosshairCard codeOpen={openCodes?.has(item.id)} showCode={isHome || route.collectionKey === 'funny'} key={item.id} crosshair={item} href={routePath(locale, { type: 'crosshair', crosshairId: item.id })} selected={route.type !== 'catalog' && route.type !== 'collection' && selected.id === item.id} copied={copiedId === item.id} onSelect={onSelect} onCopy={onCopy} t={t} />
             ))}
           </div>

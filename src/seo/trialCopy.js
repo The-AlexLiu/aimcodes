@@ -1,0 +1,42 @@
+export const trialCopy = {
+  en: {
+    shortcuts: { dot: 'Try dot sizes 1–3', pink: 'Test four shades on a map', funny: 'Browse by theme' },
+    dot: ['Find the smallest dot you can still see', 'Start at size 2. If the dot vanishes against the sky, try the outline before making the dot bigger. Both line layers stay off.', 'Dot size'],
+    pink: ['Which pink can you still see on brick?', 'Keep the shape fixed and switch shades. Compare the pale pink against the sky and the stronger pink against the red wall. Each code sets the primary color.', 'Shape'],
+    stretched: ['Make a short dash or a wide cross', 'The two values are horizontal and vertical arm lengths. The dash uses thickness 2 and no gap. The two crosses use thickness 1 and offset 1. Your resolution stays the same.', 'Line lengths'],
+    shapes: ['Dot', 'Cross', 'Heart'], color: 'Color', outline: 'Dark outline', plain: 'No outline',
+    light: 'Sky', dark: 'Brick', result: 'Your code',
+  },
+  es: {
+    shortcuts: { dot: 'Probar tamaños del 1 al 3', pink: 'Probar cuatro tonos en el mapa', funny: 'Explorar por tema' },
+    dot: ['El punto más pequeño que aún distingues', 'Empieza con tamaño 2. Si pierdes el punto en el cielo, prueba el contorno antes de agrandarlo. Ambas capas de líneas quedan desactivadas.', 'Tamaño del punto'],
+    pink: ['¿Qué rosa destaca sobre el ladrillo?', 'Mantén la forma y cambia el tono. Prueba el rosa claro contra el cielo y el intenso contra la pared roja. Cada código cambia el color de la mira principal.', 'Forma'],
+    stretched: ['Crea una raya corta o una cruz ancha', 'Los valores indican la longitud horizontal y vertical. La raya tiene grosor 2 y separación 0. Las dos cruces usan grosor 1 y separación 1. La resolución no cambia.', 'Longitudes'],
+    shapes: ['Punto', 'Cruz', 'Corazón'], color: 'Color', outline: 'Con contorno', plain: 'Sin contorno',
+    light: 'Cielo', dark: 'Ladrillo', result: 'Tu código',
+  },
+  'pt-BR': {
+    shortcuts: { dot: 'Testar tamanhos de 1 a 3', pink: 'Testar quatro tons no mapa', funny: 'Escolher por tema' },
+    dot: ['Qual é o menor ponto que você ainda enxerga?', 'Comece no tamanho 2. Se o ponto sumir no céu, teste o contorno antes de aumentar o tamanho. As linhas internas e externas ficam desligadas.', 'Tamanho do ponto'],
+    pink: ['Qual rosa aparece melhor no tijolo?', 'Mantenha a mesma forma e mude o tom. Compare o rosa claro no céu com o rosa forte na parede vermelha. O código ajusta a cor da mira primária.', 'Formato'],
+    stretched: ['Monte um traço curto ou uma cruz larga', 'Os valores indicam o comprimento horizontal e vertical. O traço usa espessura 2 e deslocamento 0. Nas duas cruzes, ambos ficam em 1. A resolução continua igual.', 'Comprimentos'],
+    shapes: ['Ponto', 'Cruz', 'Coração'], color: 'Cor', outline: 'Com contorno', plain: 'Sem contorno',
+    light: 'Céu', dark: 'Tijolo', result: 'Seu código',
+  },
+  'zh-CN': {
+    shortcuts: { dot: '试试粗细 1 到 3', pink: '在地图上试四种粉色', funny: '按主题找准星' },
+    dot: ['多小的点还能看清？', '先试粗细 2。如果在天空背景上看丢了点，先加轮廓，再决定要不要加粗。这里的内外线始终关闭。', '圆点粗细'],
+    pink: ['哪种粉色在砖墙前更清楚？', '固定形状再切换色号。看看浅粉在天空前会不会消失，亮粉和红砖能不能分开。复制的代码会设置主准星颜色。', '形状'],
+    stretched: ['试试短横线和宽十字', '两项数值分别是横线和竖线的长度。短横线的粗细为 2，间距为 0。两款十字的粗细和间距都是 1。导入不会改变屏幕分辨率。', '横长 × 竖长'],
+    shapes: ['圆点', '十字', '爱心'], color: '颜色', outline: '加深色轮廓', plain: '无轮廓',
+    light: '天空', dark: '砖墙', result: '当前代码',
+  },
+  ja: {
+    shortcuts: { dot: '厚さ1～3を試す', pink: 'マップでピンク4色を試す', funny: 'テーマで探す' },
+    dot: ['どこまで小さくしても見える？', 'まずは厚さ2から。空に溶け込むなら、太くする前に輪郭を付けてみましょう。インナーとアウターは両方オフです。', 'ドットの厚さ'],
+    pink: ['レンガの前でも見えるピンクは？', '形を固定して色を切り替えます。淡いピンクは空に、濃いピンクは赤い壁に重ねて確認。コードにはプライマリの色が反映されます。', '形'],
+    stretched: ['短い横棒と横長の十字を作る', '数値は横と縦のラインの長さです。横棒は厚さ2、オフセット0。十字はどちらも厚さ1、オフセット1です。解像度は変わりません。', '横 × 縦'],
+    shapes: ['ドット', '十字', 'ハート'], color: '色', outline: '輪郭あり', plain: '輪郭なし',
+    light: '空', dark: 'レンガ', result: '今のコード',
+  },
+}
