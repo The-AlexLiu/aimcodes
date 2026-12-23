@@ -1,9 +1,25 @@
+import { readFile } from 'node:fs/promises'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { adsenseAccount } from './scripts/adsense-verification.mjs'
+
+// Localized pages inherit this head from the Vite entry. No ad script or ad request.
+const publisherVerification = {
+  name: 'aimcodes-publisher-verification',
+  apply: 'build',
+  async transformIndexHtml() {
+    const record = await readFile(new URL('./public/ads.txt', import.meta.url), 'utf8')
+    return [{
+      tag: 'meta',
+      attrs: { name: 'google-adsense-account', content: adsenseAccount(record) },
+      injectTo: 'head',
+    }]
+  },
+}
 
 export default defineConfig({
   base: '/',
-  plugins: [react()],
+  plugins: [react(), publisherVerification],
   build: {
     assetsInlineLimit: 4096,
     sourcemap: false,

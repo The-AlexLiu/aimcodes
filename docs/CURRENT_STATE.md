@@ -424,7 +424,7 @@ GA4 新增 `finder_nudge_view`、`finder_nudge_click`、`finder_nudge_dismiss`�
 1. 渲染器有三份副本，尚未实现单一源自动同步。
 2. GA4 已创建事件范围自定义维度 `interaction_source`、`shared_entry`（2026-08-12）以及 `content_type`、`method`（2026-08-21）；均自创建时起采集，不回填历史数据，通常需等待约 24 小时进入标准报表。正式站支持用 `?analytics_optout=1` 将当前内部测试浏览器永久排除，访问 `?analytics_optin=1` 可恢复。
 3. Funny 赢家集群新增 48 个详情后应观察 14–28 天的抓取、收录、展示、复制和分享；未验证信号前不继续无条件扩充该集群，也不顺带开放剩余 152 个详情索引。
-4. AdSense 已验证站点所有权，根域 `ads.txt` 已授权。广告脚本未上线，复审与正式投放分开验收。
+4. AdSense 已验证站点所有权。构建从根域 `ads.txt` 生成静态账号元标记，不加载广告脚本。文件抓取状态会变化，须在后台单独核对。参见 [AdSense 复审清单](ADSENSE_SUBMISSION.md)。
 5. 联系入口已统一为域名邮箱 `contact@aimcodes.com`；邮箱实际收件与回复流程需由站点所有者持续维护。
 6. 职业候选库仍以二手公开来源为研究入口；只有 `data_raw/verified-pro-crosshair-sources.json` 中具备玩家频道控制证据的记录可以发布，候选日期不得描述为 AimCodes 已核验日期。
 7. 每日社媒任务依赖 Buffer、AIHubMix 和 R2 凭据；凭据只在 GitHub Secrets 中维护。任一凭据到期或平台撤销授权时，对应时段会失败但其他平台继续处理，最终配额检查会报警并保留 Actions 报告，不会降级为未检查发布。

@@ -104,6 +104,9 @@ for (const host of ['aimcodes.com', 'www.aimcodes.com', 'preview.workers.dev']) 
 }
 
 for (const [source, target] of [
+  ['http://aimcodes.com/ads.txt', '/ads.txt'],
+  ['http://www.aimcodes.com/ads.txt', '/ads.txt'],
+  ['https://www.aimcodes.com/ads.txt', '/ads.txt'],
   ['http://aimcodes.com/', '/'],
   ['http://aimcodes.com/en/', '/en/'],
   ['http://www.aimcodes.com/ja/cute-crosshairs/?qa=1', '/ja/cute-crosshairs/?qa=1'],

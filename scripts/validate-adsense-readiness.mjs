@@ -1,4 +1,4 @@
-import { access, readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isAdEligibleRoute } from '../src/config/adPolicy.js'
@@ -6,10 +6,29 @@ import { localeRoutes } from '../src/i18n/localeRoutes.js'
 import { seoCopy } from '../src/seo/content.js'
 import { isIndexableRoute, routePath, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
 import { trustCopy } from '../src/seo/trustContent.js'
+import { adsenseAccount } from './adsense-verification.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distRoot = resolve(projectRoot, 'dist')
 const errors = []
+const record = await readFile(resolve(projectRoot, 'public/ads.txt'), 'utf8')
+const account = adsenseAccount(record)
+const shipped = await readFile(resolve(distRoot, 'ads.txt'), 'utf8')
+if (shipped !== record) errors.push('Built ads.txt differs from the public seller record')
+
+let verifiedPages = 0
+async function checkVerification(file) {
+  const html = await readFile(resolve(distRoot, file), 'utf8')
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || ''
+  const tag = `<meta name="google-adsense-account" content="${account}">`
+  if (!head.includes(tag) || html.match(/google-adsense-account/gi)?.length !== 1) {
+    errors.push(`${file}: expected one matching AdSense verification tag in the head`)
+  }
+  if (/adsbygoogle|pagead2\.googlesyndication\.com/i.test(html)) {
+    errors.push(`${file}: verification must not enable ad serving`)
+  }
+  verifiedPages++
+}
 
 const adEligibleCases = [
   [{ type: 'home' }, true],
@@ -32,6 +51,11 @@ for (const [route, expected] of adEligibleCases) {
 }
 
 for (const locale of Object.keys(localeRoutes)) {
+  const directory = routePath(locale, { type: 'home' }).slice(1)
+  const files = await readdir(resolve(distRoot, directory), { recursive: true })
+  for (const file of files) {
+    if (file.endsWith('.html')) await checkVerification(directory + file)
+  }
   for (const collectionKey of ['funny', 'dot', 'meme', 'pro']) {
     const route = { type: 'collection', collectionKey }
     if (isAdEligibleRoute(route, locale) !== isIndexableRoute(route, locale)) {
@@ -75,17 +99,12 @@ if (/github\.com\/The-AlexLiu/i.test(source)) errors.push('Contact: a private pr
 if (/ca-pub-(?:0+|x+|your|example)/i.test(source)) errors.push('Source contains a placeholder AdSense publisher ID')
 if (/\b(?:TODO|TBD)\b|example\.com/.test(sourceFiles[2])) errors.push('Trust content contains unfinished placeholder copy')
 
-try {
-  await access(resolve(distRoot, 'ads.txt'))
-  const adsTxt = (await readFile(resolve(distRoot, 'ads.txt'), 'utf8')).trim()
-  if (!/^google\.com, pub-\d+, DIRECT, f08c47fec0942fa0$/m.test(adsTxt)) errors.push('ads.txt exists but does not contain a valid Google publisher record')
-} catch {
-  errors.push('ads.txt is missing or unreadable in the production build')
-}
+await checkVerification('index.html')
+await checkVerification('404.html')
 
 if (errors.length) {
   console.error(errors.join('\n'))
   process.exit(1)
 }
 
-console.log(`Validated AdSense trust pages, future ad-placement allowlist, disclosures, and placeholder safety across ${Object.keys(localeRoutes).length} languages.`)
+console.log(`Verified ads.txt and passive AdSense tags on ${verifiedPages} pages. Validated trust pages, disclosures and ad eligibility across ${Object.keys(localeRoutes).length} languages.`)
