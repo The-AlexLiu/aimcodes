@@ -1,4 +1,21 @@
-// Each guide answers a different diagnostic task; shared UI labels only.
+// Keep this copy module independent of catalog initialization. The search
+// intent check verifies each displayed size against the two 1× trial codes.
+function stretchedTable([shape, plain, outlined, dot]) {
+  return {
+    columns: [shape, plain, outlined],
+    rows: [
+      [dot, '2 × 2', '4 × 4'],
+      ['2 × 0', '4 × 2', '6 × 4'],
+      ['5 × 1', '12 × 4', '14 × 6'],
+      ['8 × 1', '18 × 4', '20 × 6'],
+    ],
+  }
+}
+
+function stretchedActions(dash, dots) {
+  return [{ label: dash, fragment: 'trial' }, { label: dots, route: { type: 'collection', collectionKey: 'dot' } }]
+}
+
 const content = {
   en: {
     yellowEnemies: {
@@ -28,18 +45,19 @@ const content = {
       metaDescription: 'Check an off-center-looking VALORANT crosshair with a simple dot, balanced lines and an uncropped screenshot. Learn why gap offset does not move the whole sight.',
     },
     stretched: {
-      featuredCodes: { title: 'Copy a stretched crosshair code', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
-      title: 'Stretched VALORANT Crosshair Codes and Line Settings',
-      intro: 'Wide Axis Apex is cyan. Wide Axis Bolt is white with a dark outline. Both give you long horizontal arms at your usual resolution.',
-      summary: 'Copy either code below, then open Settings → Crosshair → Import Profile Code in VALORANT. Both use inner line lengths of 5 horizontal and 1 vertical, thickness 1 and offset 1.',
+      featuredCodes: { title: 'Wide cross codes · 5 × 1', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
+      title: 'VALORANT Stretched Crosshair and Stretched Dot Codes',
+      intro: 'For a wide cross, copy the cyan or outlined white preset. For a stretched dot, try the short dash on two Ascent backgrounds.',
+      summary: 'A stretched dot uses two inner lines that meet in the middle. Turn the center dot off. Set horizontal length to 2, vertical length to 0, thickness to 2 and offset to 0.',
+      quickLinks: stretchedActions('Try the stretched dot', 'Compare regular dots'),
       sections: [
-        ['Recreate the wide cross by hand', 'Open Settings → Crosshair → Primary and turn on inner lines. Unlink the chain beside line length. Set the left slider to 5 and the right slider to 1, then set thickness and offset to 1. Turn off the center dot, outer lines, movement error and firing error to match the presets.'],
-        ['Make a stretched dot instead', 'For a short dash, start from either code. Set horizontal length to 2, vertical length to 0, thickness to 2 and offset to 0. This joins the horizontal arms at the center. A pure center dot has a single size setting, so changing it alone makes the dot larger in both directions.'],
-        ['Check the shape at normal size', 'Compare the cyan and outlined white versions on a light wall and a dark doorway. If the arms cover a distant target, shorten the horizontal length while keeping the vertical reference.'],
-        ['What happens to a stretched screen?', 'A crosshair profile stores the sight settings. Your display resolution, video scaling and enemy models stay the same when you import it. If the whole scene looks wide in a clip, copying the sight will reproduce only its geometry.'],
+        ['Why the dash looks wider than a dot', 'A size 2 center dot grows equally in both directions. For the dash, the left and right arms each extend 2 pixels from the center in our preview. They touch at offset 0. If you see two separate marks, check the offset and turn off the outer lines.'],
+        ['How much space does the outline take?', 'The first column shows dot size or horizontal × vertical arm length. The other columns give the full width × height in pixels in the AimCodes 1× preview. A dark outline adds one pixel on each side. Check the final shape in game at your usual settings.', stretchedTable(['Setting', 'No outline', 'With outline', 'Dot 2'])],
+        ['Build the wide cross by hand', 'Open Settings → Crosshair → Primary. Enable inner lines and unlink the horizontal and vertical lengths. Set them to 5 and 1, with thickness 1 and offset 1. Leave the center dot, outer lines, movement error and firing error off. For longer arms, change only the horizontal length to 8.'],
+        ['Copy the shape you tested', 'Use the copy button under the map for your custom dash or cross. The two cards above always copy the 5 × 1 cross. In VALORANT, open Settings → Crosshair → Import Profile Code and paste. Try the sight on a bright wall and a dark doorway before keeping it.'],
       ],
-      faq: [['Which preset has a dark outline?', 'Wide Axis Bolt has a white cross and a dark outline. Wide Axis Apex uses the same lengths in cyan with the outline off.'], ['Do I need a stretched resolution?', 'No. Unlinking the two line lengths lets you keep your current resolution.']],
-      metaDescription: 'Copy a cyan or outlined white stretched VALORANT crosshair code. See the exact 5 × 1 line settings or build a smaller stretched dot at your usual resolution.',
+      faq: [['Which wide cross has an outline?', 'Wide Axis Bolt is white with a dark outline. Wide Axis Apex uses the same line lengths in cyan without an outline.'], ['Do I need a stretched resolution?', 'No. You can adjust the horizontal and vertical lengths independently. Importing a crosshair code leaves your display resolution alone.']],
+      metaDescription: 'Copy a stretched dot or a wide VALORANT crosshair. Compare the 2 × 0 dash and 5 × 1 cross on Ascent with and without an outline at 1×.',
     },
     invisible: {
       title: 'VALORANT crosshair not visible? Check these settings',
@@ -79,15 +97,19 @@ const content = {
       metaDescription: '无畏契约准星看着偏心、不在正中间？从原始截图、简单圆点、横竖线长和显示缩放排查，分清间隙偏移与真正的显示问题。',
     },
     stretched: {
-      title: '无畏契约拉伸准星：宽造型和拉伸画面有什么区别', intro: '视频里看起来更宽的准星，不一定靠拉伸分辨率做出来。先确定你要改的是准星还是整张画面。',
-      summary: '只想让横线更长，直接分别调横竖长度，或者复制宽准星代码即可。准星代码不包含分辨率，也不会把敌人模型或命中范围变宽。',
+      featuredCodes: { title: '宽十字代码 · 5 × 1', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
+      title: '无畏契约拉伸准星代码：短横线和宽十字',
+      intro: '想要宽十字，可以直接复制青色款或白色带轮廓款。想找“拉伸圆点”，试试下方的短横线，看看在天空和砖墙前能不能看清。',
+      summary: '拉伸圆点的做法是让两条内线在中心接上。关闭中心点和外线，打开内线，横长调到 2，竖长调到 0，粗细设为 2，偏移设为 0。',
+      quickLinks: stretchedActions('试试拉伸圆点', '对比普通圆点'),
       sections: [
-        ['先选你真正想要的效果', '只想拉长左右两根线，就改准星造型；如果整张录像都变宽了，要另外看显示和视频缩放。不能根据一张创作者截图反推出他的完整游戏设置。'],
-        ['不改分辨率也能做宽准星', '在游戏准星设置中，断开内线横竖长度之间的链条图标，增大横向长度并保留较短竖线。可以从横长 6、竖长 2、粗细 1 或 2 开始比较，这只是试手感的起点，不是竞技标准答案。'],
-        ['按平时玩的尺寸比较', '保持常用分辨率和显示模式，拿宽十字与普通加号对比远处头部、门边。如果横线遮住目标边缘，就缩短一点。网页放大图适合检查结构，最终可见度要回游戏里判断。'],
-        ['代码不负责画面拉伸', '代码只携带准星设置，不携带桌面缩放或录屏参数。纯中心点没有可分别拉长的内线手臂；只有打开内线时，修改线长才有意义。可以先用解析器看清配置，不用为了模仿一种造型安装第三方显示补丁。'],
-      ], faq: [['宽准星一定要拉伸分辨率吗？', '不需要。横竖线长分开调，就能在原来的分辨率下做宽造型。'], ['拉伸准星代码能让敌人更宽吗？', '不能。准星设置不改变敌人模型或命中范围。']],
-      metaDescription: '分清无畏契约宽准星代码和拉伸分辨率：单独调整横竖线长，对比普通十字，不改显示设置也能尝试横向造型。',
+        ['圆点怎么变成一条短横线？', '中心点只有一个粗细选项，调大后宽和高会一起增加。换成横向内线，在 1× 预览里，左右各画 2 个像素，正好拼成一条 4 像素宽的短线。中间如果有缝，先检查内线偏移是否为 0，再确认外线已经关闭。'],
+        ['轮廓会多占多少空间？', '第一列是中心点粗细或内线横长 × 竖长。后两列是 AimCodes 在 1× 预览里画出的总宽 × 总高，单位为像素。加上这层深色轮廓后，上下左右各多 1 个像素。导入后还要用平时的游戏画面确认。', stretchedTable(['设置', '无轮廓', '带轮廓', '圆点 2'])],
+        ['手动调出宽十字', '进入游戏设置的准星页面，打开主准星的内线，点开线长旁的链条，让横竖长度可以分别调整。横长设为 5，竖长设为 1，粗细和偏移都设为 1。关闭中心点、外线、移动误差和射击误差。想再宽一点，只把横长改成 8。'],
+        ['复制刚才试过的那一款', '调好后点地图下方的复制按钮。页面上方两张卡片只会复制 5 × 1 的宽十字。在游戏的准星设置里选择导入配置代码，粘贴后到亮墙和暗门口各试一次。'],
+      ],
+      faq: [['两款宽十字哪款带轮廓？', '白色款带深色轮廓。青色款沿用白色款的线长，关闭了轮廓。'], ['需要拉伸分辨率吗？', '不需要。把内线的横竖长度分开调，就能做出宽造型。导入准星代码不会改变画面分辨率。']],
+      metaDescription: '复制无畏契约拉伸圆点或宽十字准星代码。对比 2 × 0 的短横线与 5 × 1 的宽十字，在地图上查看加轮廓前后的实寸宽高。',
     },
     invisible: {
       title: '无畏契约准星看不见怎么办？', intro: '代码导入失败和导入成功却看不见，是两种问题。先分清再改，别把旧配置全删了。',
@@ -125,15 +147,19 @@ const content = {
       metaDescription: 'Comprueba una mira de VALORANT que parece descentrada con un punto simple, líneas equilibradas y una captura original. Entiende qué cambia el offset.',
     },
     stretched: {
-      title: 'Mira estirada de VALORANT: código o resolución', intro: 'Una cruz ancha y una pantalla estirada pueden parecer iguales en un clip, pero no son el mismo ajuste.',
-      summary: 'Para ensanchar solo la mira, ajusta las longitudes horizontal y vertical por separado. El código no cambia la resolución ni el tamaño de los enemigos.',
+      featuredCodes: { title: 'Códigos de cruz ancha · 5 × 1', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
+      title: 'Códigos de mira y punto estirado en VALORANT',
+      intro: 'Para una cruz ancha, copia la mira cian o la blanca con contorno. Si buscas un punto estirado, prueba la raya corta sobre dos fondos de Ascent.',
+      summary: 'El punto estirado se forma con dos líneas interiores que se tocan en el centro. Desactiva el punto central y usa longitud horizontal 2, vertical 0, grosor 2 y separación 0.',
+      quickLinks: stretchedActions('Probar el punto estirado', 'Comparar puntos normales'),
       sections: [
-        ['Elige qué quieres ensanchar', 'Para brazos laterales largos cambia la geometría. Si toda la grabación está estirada, revisa el escalado de pantalla y vídeo por separado. Una captura no revela todos los ajustes del creador.'],
-        ['Hazlo con la longitud de líneas', 'Desactiva la cadena entre las longitudes interiores. Prueba horizontal 6 y vertical 2, con grosor 1 o 2 como experimento inicial, no como configuración obligatoria para ranked. Mantén una referencia vertical corta.'],
-        ['Compara a tamaño normal', 'Conserva tu resolución habitual y compara con una cruz equilibrada sobre una cabeza lejana y el borde de una puerta. Acorta los brazos si tapan el objetivo. La ampliación web sirve para ver estructura, no para decidir visibilidad final.'],
-        ['Lo que no guarda el código', 'No guarda escalado del escritorio ni de la grabación. Un punto central puro no tiene brazos que puedas estirar: la longitud afecta a líneas activadas. Inspecciona el perfil con el decodificador y evita parches de pantalla para copiar un diseño.'],
-      ], faq: [['¿Hace falta resolución estirada?', 'No. Las longitudes independientes bastan para una cruz ancha.'], ['¿El código ensancha los enemigos?', 'No modifica modelos ni hitboxes.']],
-      metaDescription: 'Crea una mira ancha de VALORANT sin cambiar resolución. Distingue el código del escalado de pantalla y ajusta longitudes horizontales y verticales.',
+        ['Por qué la raya es más ancha que el punto', 'Al aumentar el tamaño de un punto central, crecen por igual el ancho y el alto. En la vista a 1×, la raya tiene dos brazos de 2 píxeles que se unen en el centro. Si ves dos marcas separadas, comprueba que la separación sea 0 y desactiva las líneas exteriores.'],
+        ['¿Cuánto espacio añade el contorno?', 'La primera columna indica el tamaño del punto o la longitud horizontal × vertical. Las otras dos indican el ancho × alto total en píxeles en la vista de AimCodes a 1×. El borde oscuro añade un píxel por lado. Comprueba el resultado en el juego.', stretchedTable(['Ajuste', 'Sin contorno', 'Con contorno', 'Punto 2'])],
+        ['Cómo hacer la cruz ancha', 'En los ajustes de la mira principal, activa las líneas interiores y desvincula las longitudes. Usa horizontal 5, vertical 1, grosor 1 y separación 1. Desactiva el punto central, las líneas exteriores y los errores de movimiento y disparo. Para alargar los brazos cambia solo la longitud horizontal a 8.'],
+        ['Copia la mira que acabas de probar', 'Usa el botón bajo el mapa para copiar tu raya o cruz. Las dos tarjetas de arriba siempre copian la cruz de 5 × 1. En los ajustes de la mira de VALORANT, elige importar un código de perfil y pégalo. Pruébalo en una pared clara y en una entrada oscura.'],
+      ],
+      faq: [['¿Qué cruz tiene contorno?', 'Wide Axis Bolt es blanca con contorno oscuro. Wide Axis Apex tiene las mismas longitudes en cian y sin contorno.'], ['¿Necesito una resolución estirada?', 'No. Puedes separar las longitudes horizontal y vertical. Importar el código de la mira mantiene la resolución que ya usas.']],
+      metaDescription: 'Copia una mira de punto estirado o una cruz ancha en VALORANT. Compara la raya de 2 × 0 y la cruz de 5 × 1 con y sin contorno en Ascent a 1×.',
     },
     invisible: {
       title: 'No se ve la mira de VALORANT: qué revisar', intro: 'Un código rechazado y una mira importada pero invisible necesitan soluciones distintas.',
@@ -171,18 +197,19 @@ const content = {
       metaDescription: 'Confira uma mira do VALORANT que parece fora do centro com ponto simples, linhas equilibradas e captura original. Entenda por que offset não desloca tudo.',
     },
     stretched: {
-      featuredCodes: { title: 'Copie um código de mira esticada', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
-      title: 'Mira esticada no VALORANT: códigos e ajustes',
-      intro: 'Escolha a Wide Axis Apex em ciano ou a Wide Axis Bolt em branco com contorno escuro. As duas ficam largas mesmo na resolução que você já usa.',
-      summary: 'Copie um dos códigos abaixo e, no VALORANT, abra Configurações → Mira → Importar código de perfil. As duas miras usam linhas internas com comprimento horizontal 5, vertical 1, espessura 1 e deslocamento 1.',
+      featuredCodes: { title: 'Códigos de cruz larga · 5 × 1', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
+      title: 'Mira esticada no VALORANT: códigos de ponto e cruz',
+      intro: 'Para uma cruz larga, copie a ciano ou a branca com contorno. Se quiser um ponto esticado, teste o tracinho em dois fundos de Ascent.',
+      summary: 'O ponto esticado é feito com duas linhas internas que se encontram no meio. Desligue o ponto central e use comprimento horizontal 2, vertical 0, espessura 2 e deslocamento 0.',
+      quickLinks: stretchedActions('Testar o ponto esticado', 'Comparar pontos comuns'),
       sections: [
-        ['Como montar a mira esticada', 'Em Configurações → Mira → Primária, ative as linhas internas. Desvincule os comprimentos no ícone de corrente e coloque 5 no controle da esquerda e 1 no da direita. Use espessura 1 e deslocamento 1. Desative o ponto central, as linhas externas e os erros de movimento e de disparo para reproduzir o desenho.'],
-        ['Como fazer uma mira de ponto esticada', 'Para deixar só um tracinho, parta de um dos códigos. Nas linhas internas, teste comprimento horizontal 2, vertical 0, espessura 2 e deslocamento 0. Assim, os traços horizontais se encontram no centro. O ponto central sozinho cresce por igual na altura e na largura.'],
-        ['Experimente as duas cores', 'Teste a ciano e a branca com contorno numa parede clara e numa passagem escura. Se os braços cobrirem a cabeça de um alvo distante, reduza só o comprimento horizontal.'],
-        ['Mira esticada e resolução', 'O perfil guarda o desenho da mira. Importar o código preserva a resolução da tela e o tamanho dos inimigos. Se o vídeo inteiro aparece alargado, a escala da imagem também faz parte do efeito.'],
+        ['Por que o tracinho é mais largo que o ponto?', 'Quando você aumenta o ponto central, a largura e a altura crescem por igual. Na prévia em 1×, cada lado do tracinho mede 2 pixels e os dois se encontram no centro. Se aparecerem duas marcas separadas, confira se o deslocamento está em 0 e desligue as linhas externas.'],
+        ['Quanto espaço o contorno ocupa?', 'A primeira coluna indica o tamanho do ponto ou o comprimento horizontal × vertical. As outras duas mostram a largura × altura total em pixels na prévia do AimCodes em 1×. O contorno escuro acrescenta um pixel de cada lado. Confira o resultado no jogo.', stretchedTable(['Ajuste', 'Sem contorno', 'Com contorno', 'Ponto 2'])],
+        ['Como montar a cruz larga', 'Em Configurações → Mira → Primária, ative as linhas internas e desvincule os comprimentos. Use horizontal 5, vertical 1, espessura 1 e deslocamento 1. Desligue o ponto central, as linhas externas e os erros de movimento e de disparo. Para alongar os braços, mude apenas o comprimento horizontal para 8.'],
+        ['Copie a mira que você testou', 'Use o botão abaixo do mapa para copiar o tracinho ou a cruz que você ajustou. Os dois cartões no topo sempre copiam a cruz de 5 × 1. No VALORANT, abra Configurações → Mira → Importar código de perfil e cole o código. Teste em uma parede clara e em uma passagem escura.'],
       ],
-      faq: [['Qual código tem contorno?', 'A Wide Axis Bolt é branca com contorno escuro. A Wide Axis Apex usa o mesmo desenho em ciano e sem contorno.'], ['Preciso mudar a resolução?', 'Não. Basta desvincular os comprimentos para alongar só as linhas horizontais.']],
-      metaDescription: 'Copie um código de mira esticada no VALORANT em ciano ou branco com contorno. Veja os ajustes horizontal 5 e vertical 1 e como fazer um pontinho alongado.',
+      faq: [['Qual cruz tem contorno?', 'A Wide Axis Bolt é branca com contorno escuro. A Wide Axis Apex usa os mesmos comprimentos em ciano, sem contorno.'], ['Preciso mudar a resolução?', 'Não. Dá para ajustar os comprimentos horizontal e vertical separadamente. Importar o código da mira mantém a resolução que você já usa.']],
+      metaDescription: 'Copie uma mira de ponto esticado ou uma cruz larga no VALORANT. Compare o traço de 2 × 0 e a cruz de 5 × 1 com e sem contorno em Ascent na escala 1×.',
     },
     invisible: {
       title: 'Mira do VALORANT invisível: o que conferir', intro: 'Código rejeitado e perfil importado que não aparece são problemas diferentes.',
@@ -220,15 +247,19 @@ const content = {
       metaDescription: 'VALORANTクロスヘアが中心からずれて見える原因を、元画像・単純なドット・縦横ライン・表示倍率で切り分け。オフセットの役割も説明。',
     },
     stretched: {
-      title: 'VALORANT 横長クロスヘアと引き伸ばし解像度の違い', intro: '動画で横長に見える照準が、画面全体の引き伸ばしで作られているとは限りません。',
-      summary: '照準だけを横長にするなら縦横のライン長を別々に調整。クロスヘアコードに解像度は含まれず、敵モデルや当たり判定の幅も変わりません。',
+      featuredCodes: { title: '横長の十字のコード · 5 × 1', ids: ['wide-axis-apex', 'wide-axis-bolt'] },
+      title: 'VALORANT 横長クロスヘアと横長ドットのコード',
+      intro: '横長の十字なら、シアンか輪郭付きの白をコピーできます。横長のドットが欲しいときは、アセントの空とレンガの上で短い横棒を試してみましょう。',
+      summary: '横長ドットは、左右のインナーラインを中央でつなげて作ります。センタードットをオフにして、横の長さを2、縦を0、厚さを2、オフセットを0にします。',
+      quickLinks: stretchedActions('横長ドットを試す', '通常のドットと比べる'),
       sections: [
-        ['変えたいものを決める', '左右の線だけを長くしたいなら形の設定です。動画全体が伸びているなら、画面や録画の拡大縮小を別に確認。一枚の画像から配信者の全設定は分かりません。'],
-        ['ライン長で横長を作る', 'ゲームのインナーライン長にある鎖を解除し、横を長く縦を短くします。横6、縦2、太さ1か2から比較できますが、競技用の決まりではなく試すための出発点です。'],
-        ['普段のサイズで試す', '解像度と表示モードを維持し、通常の十字と遠い頭や入口の端で比較。横線が敵を隠すなら短くします。サイトの拡大画像は構造を見るためのもので、最終的な視認性はゲームで確認。'],
-        ['コードに含まれないもの', 'デスクトップや録画の倍率はコードに入りません。中心ドットだけなら伸ばす腕がないため、ライン長の変更はラインを有効にした場合に意味があります。デコーダーで設定を確認し、模倣のためだけに外部の表示改変ツールを入れないでください。'],
-      ], faq: [['引き伸ばし解像度が必要？', '不要です。縦横の長さを分ければ通常の解像度で横長にできます。'], ['コードで敵が横に広がる？', 'いいえ。敵モデルや当たり判定は変わりません。']],
-      metaDescription: 'VALORANTの横長クロスヘアと引き伸ばし画面を区別。解像度を変えずに縦横ラインを調整し、通常の十字と比較する手順を紹介。',
+        ['ドットと短い横棒の違い', 'センタードットの厚さを上げると、縦も横も同じだけ大きくなります。短い横棒は、等倍プレビューで左右に2ピクセルずつ伸びます。中央で線が分かれて見える場合は、オフセットを0にしてアウターラインをオフにしてください。'],
+        ['輪郭を付けるとどれくらい大きくなる？', '左の列はドットの厚さ、またはラインの長さ（横 × 縦）です。右の2列はAimCodesの等倍プレビューで測った全体の幅 × 高さで、単位はピクセルです。暗い輪郭を付けると上下左右に1ピクセルずつ広がります。最後はゲーム内で見え方を確認してください。', stretchedTable(['設定', '輪郭なし', '輪郭あり', 'ドット 2'])],
+        ['横長の十字を手動で作る', '設定の「クロスヘア」から「プライマリ」を開き、インナーラインをオンにします。長さの連動を解除して横5、縦1、厚さ1、オフセット1に設定します。センタードット、アウターライン、移動エラー、射撃エラーはオフです。さらに横長にするなら、横だけを8に変えます。'],
+        ['試した形をそのままコピーする', '調整した横棒や十字のコードは、マップの下のボタンからコピーできます。ページ上部の2枚のカードはどちらも5 × 1の十字です。ゲーム内のクロスヘア設定でプロファイルコードのインポートを選び、貼り付けてから明るい壁と暗い入口で試しましょう。'],
+      ],
+      faq: [['どちらの十字に輪郭が付いている？', '白いWide Axis Boltには暗い輪郭があります。シアンのWide Axis Apexは同じ長さで輪郭なしです。'], ['引き伸ばし解像度が必要？', '必要ありません。ラインの長さは縦横別々に設定できます。クロスヘアコードを読み込んでも画面の解像度は変わりません。']],
+      metaDescription: 'VALORANTの横長ドットと横長クロスヘアのコードをコピー。横2・縦0の横棒と横5・縦1の十字をアセントの等倍画像で比べ、輪郭を付けたときの幅と高さを確認できます。',
     },
     invisible: {
       title: 'VALORANT クロスヘアが見えないときの確認手順', intro: 'コードが拒否される問題と、読み込めたのに見えない問題は分けて調べましょう。',
@@ -264,7 +295,7 @@ export function searchIntentArticleCopy(locale, key) {
   const [eyebrow, summaryTitle, cta] = labels[locale]
   return { ...item, ...related[key], eyebrow, summaryTitle, cta,
     metaTitle: `${item.title} | AimCodes`,
-    sections: item.sections.map(([title, paragraph]) => ({ title, paragraphs: [paragraph], bullets: [] })),
+    sections: item.sections.map(([title, paragraph, table]) => ({ title, paragraphs: [paragraph], bullets: [], ...(table && { table }) })),
     // Source supports independent line lengths, custom colors and aiming contexts,
     // not our color suggestions or diagnostic conclusions.
     sources: [{ label: 'Riot Games — VALORANT 5.04', url: 'https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-5-04/' }],

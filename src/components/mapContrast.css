@@ -1,0 +1,52 @@
+.map-check {
+  display:grid; grid-template-columns:minmax(300px, 2fr) minmax(0, 3fr);
+  gap:24px; justify-content:space-between; align-items:center;
+  padding:clamp(16px, 2.4vw, 30px); margin:20px 0; scroll-margin-top:84px;
+  border-radius:10px; background:#0f1920; border:1px solid #344752;
+}
+.map-check h2 { margin:0; font:800 clamp(20px,2.2vw,27px)/1.15 var(--display-font); text-wrap:balance }
+.map-check .map-check-controls p, .contrast-method p { margin:10px 0; font-size:15px; line-height:1.55; color:#bfced6 }
+.map-check-controls { display:flex; flex-direction:column; gap:8px; min-width:0; overflow-wrap:anywhere }
+.contrast-maps { display:flex; flex-wrap:wrap; margin:6px 0; gap:6px }
+.contrast-maps button { font-weight:700; font-size:14px; padding:8px; min-height:42px; color:#d5dee4; border:1px solid #46535e; background:#101820; border-radius:6px; cursor:pointer }
+.contrast-maps button[aria-pressed=true] { color:#22170c; background:#ffd09a }
+.contrast-maps button:hover { border-color:#ffd09a }
+.map-check-results { min-width:0; width:100%; max-width:684px; justify-self:end }
+.contrast-samples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center; font-variant-numeric:tabular-nums }
+.contrast-samples > div { display:flex; flex-direction:column; gap:4px; font-size:14px; overflow-wrap:anywhere }
+.contrast-samples .trial-window { margin-bottom:4px }
+.contrast-samples b { font-size:18px }
+.contrast-samples .weakest { color:#ffd09a }
+.weakest .trial-window { outline:2px solid #ffd09a; outline-offset:1px }
+.contrast-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; margin:12px 0 6px }
+.contrast-actions .footprint-copy, .color-comparison .footprint-copy { margin:0; max-width:none; width:auto; padding:8px 15px }
+.contrast-actions a, .contrast-method a { color:#b5e9ef; font-weight:700; text-decoration:underline; text-underline-offset:4px; font-size:14px }
+.contrast-method, .contrast-code { color:#bdd0d9; font-size:14px; overflow-wrap:anywhere }
+.contrast-method summary, .contrast-code summary { padding:9px 0; cursor:pointer; width:fit-content }
+.contrast-code code { display:block; margin:0 0 8px; padding:8px; background:#091016; user-select:all; word-break:break-all; color:#edf6fc }
+.color-minimum { display:block; margin:12px 0; font-size:14px; line-height:1.5; color:#ffdaad }
+.map-check :is(a,button,summary):focus-visible, .color-comparison :is(button,summary):focus-visible { outline:2px solid #8ae6ec; outline-offset:3px }
+@media(max-width:850px) {
+  .map-check { grid-template-columns:minmax(0,1fr); gap:18px }
+  .map-check-results { justify-self:start }
+}
+@media(max-width:480px) {
+  .map-check { padding:14px }
+  .map-check .crosshair-color-options { flex-wrap:nowrap; gap:4px }
+  .map-check .crosshair-color-options > button { min-width:0; width:44px; height:40px; padding:6px }
+  .contrast-samples { gap:7px }
+  .contrast-samples > div { font-size:13px }
+  .contrast-samples b { font-size:15px }
+  .contrast-actions a, .contrast-method summary, .contrast-code summary { padding-block:12px }
+}
+.profile-contrast { margin-top:16px; padding:0 clamp(14px,2.4vw,26px); border-radius:8px; background:#101b24; border:1px solid #344752; color:#e5f2fa }
+.profile-contrast > summary { cursor:pointer; padding:16px 0; font:bold 16px/1.5 var(--display-font); overflow-wrap:anywhere }
+.profile-contrast > summary span { display:inline-block; margin-inline-start:18px; font-size:14px; font-weight:600; color:#ffd09a }
+.profile-contrast > summary:focus-visible { outline:2px solid #8ae6ec; outline-offset:3px }
+.profile-contrast .map-check { margin:0; padding:12px 0 20px; background:none; border:0 }
+.contrast-selection { display:flex; flex-wrap:wrap; gap:0 12px; align-items:center; justify-content:space-between }
+.contrast-reset:disabled { visibility:hidden }
+.contrast-reset { align-self:start; padding:10px 0; border:0; background:none; color:#b5e9ef; cursor:pointer; text-decoration:underline; text-underline-offset:3px }
+@media (max-width:680px) {
+  .profile-contrast > summary span { display:block; margin:4px 0 0 }
+}

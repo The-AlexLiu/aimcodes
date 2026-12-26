@@ -1,12 +1,25 @@
 import { agentsCopy } from '../seo/agentsContent.js'
 import { useEffect, useState } from 'react'
-import { routePath } from '../seo/routes.js'
+import { routePath, TRUST_PAGE_KEYS } from '../seo/routes.js'
 import { playbookLabel } from '../seo/playbookLabels.js'
 import { crosshairStatisticsCopy } from '../seo/crosshairStatisticsContent.js'
 import { seoCopy } from '../seo/content.js'
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../config/contact.js'
 import { BrandMark, BrandWordmark } from './BrandLogo.jsx'
 import Icon from './Icon.jsx'
+import './siteInformation.css'
+
+export function SiteInfoLinks({ locale, compact = false }) {
+  const content = seoCopy(locale).footer
+  return (
+    <nav className={compact ? 'site-info-links is-compact' : 'site-info-links'} aria-label={content.trust}>
+      {TRUST_PAGE_KEYS.map((pageKey) => (
+        <a key={pageKey} href={routePath(locale, { type: 'trust', pageKey })}>{content[pageKey]}</a>
+      ))}
+      {compact && <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>}
+    </nav>
+  )
+}
 
 function FooterColumn({ label, children }) {
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 680px)').matches)
@@ -67,12 +80,10 @@ export default function SiteFooter({ locale }) {
             <a href={routePath(locale, { type: 'article', articleKey: 'colors' })}>{content.colors}</a>
             <a href={routePath(locale, { type: 'article', articleKey: 'statistics' })}>{crosshairStatisticsCopy(locale).navLabel}</a>
           </FooterColumn>
-          <FooterColumn label={content.trust}>
-            <a href={routePath(locale, { type: 'trust', pageKey: 'about' })}>{content.about}</a>
-            <a href={routePath(locale, { type: 'trust', pageKey: 'privacy' })}>{content.privacy}</a>
-            <a href={routePath(locale, { type: 'trust', pageKey: 'terms' })}>{content.terms}</a>
-            <a href={routePath(locale, { type: 'trust', pageKey: 'contact' })}>{content.contact}</a>
-          </FooterColumn>
+          <section className="site-footer-column site-info-column">
+            <div className="site-footer-column-toggle"><span>{content.trust}</span></div>
+            <SiteInfoLinks locale={locale} />
+          </section>
         </div>
       </div>
       <div className="site-footer-bottom">

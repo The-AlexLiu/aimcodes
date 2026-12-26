@@ -58,6 +58,18 @@ async function filesExist(paths) {
   }
 }
 
+// A renderer change invalidates every cache key. Avoid touching checked-in
+// preview files when the freshly encoded bytes are identical.
+async function saveImage(path, image) {
+  const bytes = await image.toBuffer()
+  try {
+    if ((await readFile(path)).equals(bytes)) return
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  await writeFile(path, bytes)
+}
+
 const round = (value) => Number(Number(value).toFixed(2))
 
 function escapeAttribute(value) {
@@ -68,7 +80,7 @@ function escapeAttribute(value) {
     .replaceAll('>', '&gt;')
 }
 
-function rectSvg({ x, y, width, height, color, opacity, outline, outlineWidth }) {
+function rectSvg({ x, y, width, height, color, opacity, outline, outlineWidth, fills }) {
   const w = Math.max(1, round(width))
   const h = Math.max(1, round(height))
   const left = round(x - w / 2)
@@ -78,26 +90,33 @@ function rectSvg({ x, y, width, height, color, opacity, outline, outlineWidth })
   if (outline.enabled) {
     blocks.push(`<rect x="${round(left - outlineWidth)}" y="${round(top - outlineWidth)}" width="${round(w + outlineWidth * 2)}" height="${round(h + outlineWidth * 2)}" fill="#080a0d" fill-opacity="${outline.opacity}" />`)
   }
-  blocks.push(`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="${escapeAttribute(color)}" fill-opacity="${opacity}" />`)
+  const foreground = fills ?? blocks
+  foreground.push(`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="${escapeAttribute(color)}" fill-opacity="${opacity}" />`)
   return blocks.join('')
 }
 
 function lineSetSvg(centerX, centerY, line, color, scale, outline) {
   if (!line?.enabled) return ''
-  const horizontalLength = Math.max(1, line.horizontalLength * scale)
-  const verticalLength = Math.max(1, line.verticalLength * scale)
+  const horizontalLength = line.horizontalLength * scale
+  const verticalLength = line.verticalLength * scale
   const thickness = Math.max(1, line.thickness * scale)
   const horizontalOffset = line.offset * scale + horizontalLength / 2
   const verticalOffset = line.offset * scale + verticalLength / 2
   const outlineWidth = Math.max(1, outline.thickness * Math.max(1, scale * 0.32))
-  const options = { color, opacity: line.opacity, outline, outlineWidth }
-
-  return [
-    rectSvg({ ...options, x: centerX, y: centerY - verticalOffset, width: thickness, height: verticalLength }),
-    rectSvg({ ...options, x: centerX, y: centerY + verticalOffset, width: thickness, height: verticalLength }),
-    rectSvg({ ...options, x: centerX - horizontalOffset, y: centerY, width: horizontalLength, height: thickness }),
-    rectSvg({ ...options, x: centerX + horizontalOffset, y: centerY, width: horizontalLength, height: thickness }),
-  ].join('')
+  // Match crosshairRects: skip absent arms and finish each layer before
+  // starting the next, keeping the larger image's own scale and edge width.
+  const edges = []
+  const fills = []
+  const options = { color, opacity: line.opacity, outline, outlineWidth, fills }
+  if (verticalLength > 0) {
+    edges.push(rectSvg({ ...options, x: centerX, y: centerY - verticalOffset, width: thickness, height: verticalLength }))
+    edges.push(rectSvg({ ...options, x: centerX, y: centerY + verticalOffset, width: thickness, height: verticalLength }))
+  }
+  if (horizontalLength > 0) {
+    edges.push(rectSvg({ ...options, x: centerX - horizontalOffset, y: centerY, width: horizontalLength, height: thickness }))
+    edges.push(rectSvg({ ...options, x: centerX + horizontalOffset, y: centerY, width: horizontalLength, height: thickness }))
+  }
+  return edges.concat(fills).join('')
 }
 
 function crosshairSvg(crosshair, centerX, centerY, baseScale, maxScale = 18) {
@@ -187,8 +206,8 @@ async function createCrosshairImages(crosshair) {
   const ogSvg = previewSvg(crosshair, 1200, 630)
 
   await Promise.all([
-    sharp(squareSvg).webp({ quality: 86, effort: 5 }).toFile(outputPaths[0]),
-    sharp(ogSvg).jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(outputPaths[1]),
+    saveImage(outputPaths[0], sharp(squareSvg).webp({ quality: 86, effort: 5 })),
+    saveImage(outputPaths[1], sharp(ogSvg).jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true })),
   ])
   generatedCount += 2
 }
@@ -250,9 +269,8 @@ for (const collection of Object.values(crosshairCollections)) {
     reusedCount += 1
     continue
   }
-  await sharp(collectionSvg(collection))
-    .jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true })
-    .toFile(outputPath)
+  await saveImage(outputPath, sharp(collectionSvg(collection))
+    .jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }))
   generatedCount += 1
 }
 
@@ -268,7 +286,7 @@ const homeSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${wi
 </svg>`)
 const homeOutputPath = resolve(publicRoot, homePreviewPath.slice(1))
 await mkdir(dirname(homeOutputPath), { recursive: true })
-await sharp(homeSvg).webp({ quality: 84 }).toFile(homeOutputPath)
+await saveImage(homeOutputPath, sharp(homeSvg).webp({ quality: 84 }))
 generatedCount += 1
 
 await writeFile(manifestPath, `${JSON.stringify(nextManifest, null, 2)}\n`)

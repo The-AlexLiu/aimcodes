@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import sharp from 'sharp'
+import { profileImages } from './profile-image-paths.mjs'
 import { catalogCrosshairs, crosshairCollections, getCatalogCrosshair, indexableCrosshairIds } from '../src/data/catalogManifest.js'
 import { collectionDisplayIds } from '../src/data/catalogDisplay.js'
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
@@ -14,7 +16,8 @@ import { comparisonParams, previewFootprint, readComparison } from '../src/utils
 import { profileAlternatives, relatedProfiles } from '../src/utils/profileAlternatives.js'
 import { profileGeneratorSettings, codeFromGenerator } from '../src/utils/profileGenerator.js'
 import { profileGeometry } from '../src/utils/profileGeometry.js'
-import { trialCode, trials } from '../src/utils/profileTrial.js'
+import { trialCode, trials, trialPreview } from '../src/utils/profileTrial.js'
+import { mapSamples } from '../src/utils/mapContrast.js'
 
 const locales = Object.keys(localeRoutes)
 const designs = catalogCrosshairs.filter(item => item.designFamily)
@@ -111,8 +114,62 @@ test('all trial codes reflect the selected dimensions, color and outline', async
       const trial = html.split('data-trial="' + mode + '"')[1]?.split('</section>')[0]
       assert.ok(trial?.includes(trialCopy[locale][mode][0]))
       assert.ok(trial.includes('/assets/ascent-') && !trial.includes('/src/'))
-      assert.ok(results.has(trial.match(/<code>([^<]+)<\/code>/)?.[1]))
+      const variant = variants[trials[mode].initial]
+      const color = colors[mode === 'pink' ? 1 : 0]
+      const start = trialPreview(mode, variant, color, trials[mode].outline)
+      assert.equal(trial.match(/<code>([^<]+)<\/code>/)?.[1], start.code)
+      assert.ok(html.includes('href="#trial"'))
+      for (const { x, y } of [mapSamples.ascent[0], mapSamples.ascent[2]]) {
+        assert.ok(trial.includes(`margin-left:-${x}px;margin-top:-${y}px`))
+      }
+      if (mode !== 'pink') {
+        for (const outlined of [false, true]) assert.ok(trial.includes(trialPreview(mode, variant, color, outlined).dimensions))
+      }
+      const windows = [...trial.matchAll(/<svg [^>]+>(.*?)<\/svg>/g)]
+      assert.equal(windows.length, 3)
+      for (const [, drawing] of windows) {
+        const fills = [...drawing.matchAll(/<rect [^>]*fill="([^"]+)"/g)].map(match => match[1])
+        assert.deepEqual(fills, crosshairRects(start, 1).map(r => r.fill))
+      }
     }
+  }
+})
+
+test('each set keeps all arm pixels, then paints the next set and the center dot', () => {
+  const profiles = [...catalogCrosshairs, ...trials.stretched.variants.map(variant => ({
+    id: variant, code: trialCode('stretched', variant, '#FFFFFF', true),
+  }))]
+  for (const { id, code, color } of profiles) {
+    const parsed = parseCrosshairCode(code, { fallbackColor: color })
+    const { outline } = parsed.settings
+    if (!outline.enabled) continue
+    for (const scale of [1, 4]) {
+      const layers = ['outer', 'inner', 'dot'].map(key => {
+        const shape = { [key]: parsed.settings[key] }
+        const plain = crosshairRects({ ...parsed, settings: { ...shape, outline: { enabled: false } } }, scale)
+        const edged = crosshairRects({ ...parsed, settings: { ...shape, outline } }, scale)
+        for (const rect of plain) {
+          for (let y = rect.y; y < rect.y + rect.height; y++) {
+            for (let x = rect.x; x < rect.x + rect.width; x++) {
+              const top = edged.findLast(r => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)
+              assert.equal(top?.fill, parsed.color, `${id} ${scale}× ${key} at ${x},${y}`)
+            }
+          }
+        }
+        return edged
+      })
+      assert.deepEqual(crosshairRects(parsed, scale), layers.flat(), `${id}: layer order`)
+    }
+  }
+})
+
+test('both public image formats preserve the cyan center of the joined cross', async () => {
+  for (const path of profileImages('compact-cross-bolt')) {
+    const image = sharp(await readFile(new URL('../dist/' + path, import.meta.url)))
+    const { width, height } = await image.metadata()
+    // An interleaved outline used to cut a dark seam immediately left of center.
+    const [red, green, blue] = await image.extract({ left: width / 2 - 1, top: height / 2, width: 1, height: 1 }).raw().toBuffer()
+    assert.ok(red < 90 && green > 180 && blue > 180, `${path}: the center should be cyan`)
   }
 })
 

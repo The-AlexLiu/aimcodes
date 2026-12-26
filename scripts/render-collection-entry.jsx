@@ -2,6 +2,7 @@ import { BrandMark, BrandWordmark } from '../src/components/BrandLogo.jsx'
 import SeoPageIntro from '../src/components/SeoPageIntro.jsx'
 import CrosshairSeoDetails from '../src/components/CrosshairSeoDetails.jsx'
 import { detailHeading } from '../src/seo/content.js'
+import MapContrast, { ProfileContrast } from '../src/components/MapContrast.jsx'
 import FootprintComparison from '../src/components/FootprintComparison.jsx'
 import EntryLanguageMenu from '../src/components/EntryLanguageMenu.jsx'
 import Icon from '../src/components/Icon.jsx'
@@ -82,6 +83,7 @@ function CollectionCard({ crosshair, href, displayName, shapeLabel, showCode, t 
 function PreviewEntry({ locale, route, current, items, referenceHtml, staticMap }) {
   const t = createTranslator(locale)
   const home = route.type === 'home'
+  const ContrastPanel = home ? MapContrast : ProfileContrast
   return (
     <div className="app-shell" data-locale={locale} data-preview-entry="">
       <a className="skip-to-content" href="#top">{t('nav.skip')}</a>
@@ -109,6 +111,7 @@ function PreviewEntry({ locale, route, current, items, referenceHtml, staticMap 
             <a className="secondary-button" href={routePath(locale, { type: 'guide' })}>{t('actions.import')}</a>
           </aside>
         </section>
+        <ContrastPanel locale={locale} t={t} crosshair={current} staticMap={staticMap} />
         {home ? <FootprintComparison locale={locale} context="home" items={items} snapshot /> :
           <CrosshairSeoDetails locale={locale} crosshair={current} items={items} snapshot />}
         <div className="collection-reference" dangerouslySetInnerHTML={{ __html: referenceHtml }} />

@@ -1,16 +1,46 @@
 import worker from '../cloudflare/worker.mjs'
 import { agentDirectory } from '../src/data/agentDirectory.js'
 import { spotlightAgents } from '../src/data/agentsCollectionData.js'
+import { collectionDisplayIds } from '../src/data/catalogDisplay.js'
+import { crosshairCollections, getCatalogCrosshair } from '../src/data/catalogManifest.js'
 import { access, readFile, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { localeRoutes, normalizeLocale } from '../src/i18n/localeRoutes.js'
 import { routeMetadata } from '../src/seo/metadata.js'
-import { isIndexableRoute, parseSeoRoute, routePath, SEO_ARTICLE_KEYS, SEO_COLLECTION_KEYS, SEO_TOOL_KEYS, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
+import { DISCOVERABLE_COLLECTION_KEYS, isIndexableRoute, parseSeoRoute, routePath, SEO_ARTICLE_KEYS, SEO_COLLECTION_KEYS, SEO_TOOL_KEYS, TRUST_PAGE_KEYS } from '../src/seo/routes.js'
+import { trials, trialCode } from '../src/utils/profileTrial.js'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
 const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+
+function checkCollectionCodes(html, locale, key, path) {
+  if (!DISCOVERABLE_COLLECTION_KEYS.includes(key)) return
+  const codes = [...html.matchAll(/<details\b[^>]*data-entry-code="([^"]+)"[^>]*><summary[^>]*>[^<]+<\/summary><code>([^<]+)<\/code><\/details>/g)]
+  if (!codes.length) errors.push(`${path}: missing readable crosshair code in initial HTML`)
+  for (const [, entryId, code] of codes) {
+    const id = key === 'visibility' ? entryId.replace(/^contrast-/, '') : entryId
+    if (id === 'tool-custom' && ['dot', 'pink'].includes(key)) {
+      const { variants, initial, colors, outline } = trials[key]
+      if (code !== trialCode(key, variants[initial], colors[key === 'pink' ? 1 : 0], outline)) errors.push(`${path}: initial trial code mismatch`)
+    } else if (!crosshairCollections[key].crosshairIds.includes(id) || getCatalogCrosshair(id)?.code !== code) {
+      errors.push(`${path}: invalid code or profile outside the collection: ${id}`)
+    }
+  }
+  const gallery = html.match(/data-gallery-preview=""[^>]*>([\s\S]*?)<\/section>/)?.[1]
+  if (!gallery) return
+  const cards = [...gallery.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)]
+  const expected = collectionDisplayIds(key).slice(0, 6)
+  if (cards.length !== expected.length || codes.length !== expected.length) errors.push(`${path}: incorrect static preview count`)
+  for (const [index, id] of expected.entries()) {
+    const card = cards[index]?.[1] || ''
+    const href = routePath(locale, { type: 'crosshair', crosshairId: id })
+    if (!card.includes(`href="${href}"`) || !card.includes('<rect ') || !card.includes(`data-entry-code="${id}"`)) {
+      errors.push(`${path}: preview ${index + 1} does not match the live gallery item ${id}`)
+    }
+  }
+}
 
 for (const [locale, config] of Object.entries(localeRoutes)) {
   const cases = [
@@ -33,6 +63,12 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
     try {
       await access(filePath)
       const html = await readFile(filePath, 'utf8')
+      if (route.type === 'tool' || route.type === 'finder') {
+        const help = html.match(/<p class="static-tool-help">([\s\S]*?)<\/p>/)?.[1]
+        if (!help?.includes('JavaScript') || !help.includes('href="' + routePath(locale, { type: 'catalog' }) + '"')) {
+          errors.push(path + ': missing no-script help and working link to the library')
+        }
+      }
       const metadata = routeMetadata(locale, route)
       const indexed = isIndexableRoute(route, locale)
       const expected = [
@@ -58,27 +94,31 @@ for (const [locale, config] of Object.entries(localeRoutes)) {
           errors.push(`${path}: expected one high-priority preload for ${hero}`)
         }
       } else if (route.type === 'agents' || (route.type === 'article' && agentDirectory.some(agent => agent.id === route.articleKey))) {
-        const art = route.type === 'agents' ? spotlightAgents[0].image : html.match(/<noscript><img class="seo-static-hero-image" src="([^"]+)"/)?.[1]
+        const art = route.type === 'agents' ? spotlightAgents[0].image : html.match(/<img class="seo-static-hero-image" src="([^"]+)"/)?.[1]
         if (!art || heroPreloads.length !== 1 || !heroPreloads[0].includes(`href="${art}"`) || !heroPreloads[0].includes('fetchpriority="high"')) {
           errors.push(`${path}: missing or mismatched agent art preload`)
         }
       } else if (route.toolKey === 'decoder') {
         if (heroPreloads.length !== 1 || !/href="\/assets\/ascent-[^"]+\.jpg"/.test(heroPreloads[0])) errors.push(`${path}: missing decoder map preload`)
       } else if (heroPreloads.length) errors.push(`${path}: unexpected image preload`)
+      if (head.includes('aimcodes-show-static-fallback') || /\.seo-static-shell\s*\{[^}]*visibility\s*:\s*hidden/.test(head)) {
+        errors.push(`${path}: generated content must be visible immediately`)
+      }
       if (route.type === 'article' && !agentDirectory.some(agent => agent.id === route.articleKey)) {
         if (!html.includes('data-article-entry') || !html.includes('class="seo-article-summary"') || html.includes('<main class="seo-static-shell">')) {
           errors.push(`${path}: missing immediately visible guide and quick answer`)
         }
       } else if (route.type === 'collection') {
         if (!html.includes('data-collection-entry') || html.includes('<main class="seo-static-shell">')) errors.push(`${path}: missing immediately visible collection entry`)
+        checkCollectionCodes(html, locale, route.collectionKey, path)
       } else if (route.type === 'home' || route.type === 'crosshair') {
         if (!html.includes('data-preview-entry') || !html.includes('class="preview-frame"') ||
-            !html.includes('class="footprint"') || !html.includes('class="crosshair-canvas"') ||
-            html.includes('aimcodes-show-static-fallback')) errors.push(`${path}: missing immediately visible profile preview`)
+            !html.includes('class="footprint"') || !html.includes('class="crosshair-canvas"')) errors.push(`${path}: missing immediately visible profile preview`)
       } else {
-        if (!html.includes('<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>')) errors.push(`${path}: missing no-script fallback`)
+        if (!/<main class="seo-static-shell">[\s\S]*?<h1>[^<]+<\/h1>/.test(html)) errors.push(`${path}: missing readable static page heading`)
       }
       if (route.type === 'article' && agentDirectory.some(agent => agent.id === route.articleKey)) {
+        if (html.includes('<noscript><img class="seo-static-hero-image"')) errors.push(`${path}: agent art must also display before the route script loads`)
         if (!html.includes('<video loading="lazy"') || /<video (?!loading="lazy")/.test(html)) errors.push(`${path}: agent fallback video loading policy missing`)
       }
       if (indexed && !html.includes('hreflang="x-default"')) errors.push(`${path}: missing hreflang="x-default"`)

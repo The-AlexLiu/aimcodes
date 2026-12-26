@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { VisibilityCheck } from './MapContrast.jsx'
 import FootprintComparison from './FootprintComparison.jsx'
 import ProfileTrial from './ProfileTrial.jsx'
 import CrosshairCard from './CrosshairCard.jsx'
@@ -12,13 +14,16 @@ import SeoBreadcrumbs from './SeoBreadcrumbs.jsx'
 export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, copiedId, onCopy, onSelect, count, t, entryState, staticMap, Card = CrosshairCard }) {
   const content = collectionCopy(locale, collectionKey)
 
+  const [scene, setScene] = useState('dark')
+  const compareScenes = ['small', 'oneTap', 'best', 'cute', 'horizontal', 'funny'].includes(collectionKey)
   const groups = content.quickPickGroups || [{ title: content.quickPicksTitle, picks: content.quickPicks }]
 
+  const hasTool = ['visibility', 'pink'].includes(collectionKey)
   const hasPreviews = content.featuredCodes || groups.some(group => group.layout === 'cards')
 
   return (
-    <section className={`seo-page-intro is-collection${collectionKey === 'funny' ? ' is-funny' : ''}${hasPreviews ? ' has-previews' : ''}`}>
-      <SeoBreadcrumbs locale={locale} section="crosshairs" current={hasPreviews ? content.label : content.title} />
+    <section className={`seo-page-intro is-collection${collectionKey === 'funny' ? ' is-funny' : ''}${hasPreviews ? ' has-previews' : ''}${hasTool ? ' has-tool' : ''}`}>
+      <SeoBreadcrumbs locale={locale} section="crosshairs" current={hasPreviews || hasTool ? content.label : content.title} />
 
       <h1>{content.title}</h1>
       <p>{content.intro}</p>
@@ -26,6 +31,10 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
         <a className="collection-jump" href={collectionKey === 'pink' ? '#trial' : '#collection'}>
           {trialCopy[locale].shortcuts[collectionKey]} ↓
         </a>
+      )}
+      {collectionKey === 'visibility' && (
+        <VisibilityCheck locale={locale} t={t} crosshair={crosshairs.find(item => item.id === 'tenz')}
+          staticMap={staticMap} onCopy={onCopy} copiedId={copiedId} entryState={entryState} />
       )}
       {content.featuredCodes && (
         <section className="article-featured-codes collection-code-picks">
@@ -48,8 +57,22 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
       )}
       {content.quickPicks?.length > 0 && (
         groups.map((group) => group.layout === 'cards' ? (
-          <section key={group.title} className="article-featured-codes collection-code-picks">
+          <section key={group.title} className="article-featured-codes collection-code-picks" data-scene={compareScenes ? scene : undefined}>
             <h2>{group.title}</h2>
+            {compareScenes && (
+              <header className="shortlist-scene">
+                <span>{t('maps.ascent')} · 1×</span>
+                {onCopy ? (
+                  <div role="group" aria-label={t('preview.mapAlt', { map: t('maps.ascent') })}>
+                    {['dark', 'light'].map(option => (
+                      <button type="button" key={option} aria-pressed={scene === option} onClick={() => setScene(option)}>
+                        {trialCopy[locale][option]}
+                      </button>
+                    ))}
+                  </div>
+                ) : <strong>{trialCopy[locale][scene]}</strong>}
+              </header>
+            )}
             <div>{group.picks.map((pick) => {
               const item = crosshairs.find((crosshair) => crosshair.id === pick.id)
               return item && <Card key={pick.id} crosshair={item} codeOpen={entryState?.codes.has(pick.id)}
@@ -57,6 +80,12 @@ export default function SeoCollectionIntro({ locale, collectionKey, crosshairs, 
                 href={routePath(locale, { type: 'crosshair', crosshairId: pick.id })}
                 copied={copiedId === pick.id} onSelect={onSelect} onCopy={onCopy} t={t} />
             })}</div>
+            {content.dashLink && (
+              <a className="collection-guide" href={routePath(locale, { type: 'article', articleKey: 'stretched' }) + '#trial'}>{content.dashLink} →</a>
+            )}
+            {content.dotLink && (
+              <a className="collection-guide" href={routePath(locale, { type: 'collection', collectionKey: 'dot' })}>{content.dotLink} →</a>
+            )}
             {group.guide && (
               <>
                 <a className="collection-guide" href={routePath(locale, { type: 'article', articleKey: 'makeDot' })}>{group.guide} →</a>

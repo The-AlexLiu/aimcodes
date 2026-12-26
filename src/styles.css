@@ -1,6 +1,8 @@
 @import './components/collectionCodePicks.css';
 @import './components/footprint.css';
 @import './components/profileChoices.css';
+@import './components/profileTrial.css';
+@import './components/mapContrast.css';
 :root {
   color-scheme: dark;
   --bg: #0b1117;

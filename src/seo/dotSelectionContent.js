@@ -1,3 +1,5 @@
+import { collectionShortlist, shapeShortlist } from './collectionShortlists.js'
+
 const dotIds = ['demon1', 'tap-dot-apex', 'small-dot-thick']
 const copy = {
   'zh-CN': {
@@ -54,10 +56,11 @@ const japaneseFunnyPicks = [
 ]
 
 export function canQuickCopy(key) {
-  return key === 'dot' || key === 'best'
+  return key === 'dot'
 }
 
-export function completeCollectionSelection(locale, key, content) {
+export function completeCollectionSelection(locale, key, base) {
+  const content = shapeShortlist(locale, key, collectionShortlist(locale, key, base))
   const nav = navigation[key]
   const localized = key === 'dot' ? copy[locale] : null
   const selected = { ...content, ...(nav ? { introCollectionKeys: nav } : {}), ...(localized ? {
@@ -89,7 +92,7 @@ export function completeCollectionSelection(locale, key, content) {
     }
   }
   if (key !== 'dot') {
-    if (!selected.quickPicks?.length || key === 'best') return selected
+    if (!selected.quickPicks?.length) return selected
     return { ...selected, quickPickGroups: [{ title: selected.quickPicksTitle, picks: selected.quickPicks, layout: 'cards' }] }
   }
   const labels = dotGroups[locale] || dotGroups.en

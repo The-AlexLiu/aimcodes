@@ -65,18 +65,12 @@ const collectionExpansionContent = {
     },
     oneTap: {
       label: 'One-tap crosshairs', eyebrow: 'ONE CENTER, ONE CLEAN SHOT', title: 'VALORANT one-tap crosshair codes', intro: 'Compare a white dot, an open center and a solid cyan cross. Select a profile to check its source and try it on a map.', gridTitle: 'One-tap crosshairs to compare',
-      quickPicksTitle: 'Three static profiles',
-      quickPicks: [
-        { id: 'demon1', label: 'Demon1 · white dot', reason: 'Size 2 with an outline' },
-        { id: 'forsaken', label: 'f0rsakeN · open', reason: 'Inner offset 4' },
-        { id: 'aspas-dot', label: 'aspas · cyan cross', reason: 'Inner offset 0' },
-      ],
       body: ['One-tap crosshairs emphasize the exact center and leave most of the target visible. They feel best when you stop fully, place the crosshair before the peek, and fire one controlled bullet.', 'A tiny sight can punish visibility more than it rewards precision. If the center disappears, add contrast or move to a short cross before shrinking anything else.'],
       selectionTitle: 'How we selected one-tap crosshairs', selection: 'The list uses verified dots and minimal line layouts with a precise center. Larger spray-oriented and decorative profiles were left out.',
       settingsTitle: 'One-tap setup checks', settings: ['Turn firing and movement error off for a stable center.', 'Keep the dot or gap visible at your normal resolution.', 'Practice stop timing instead of chasing an even smaller sight.'],
       faq: [['Is a dot best for one taps?', 'A dot marks the center clearly, but a micro cross can be easier to recover after movement.'], ['Does a one-tap crosshair reduce recoil?', 'No. It is only a visual reference and does not change weapon behavior.']],
       relatedCollectionKeys: ['small', 'dot', 'vandal'], relatedArticleKeys: ['placement', 'dotVsCross'], relatedToolKeys: ['comparison', 'preview'],
-      metaTitle: 'VALORANT One-Tap Crosshair Codes | AimCodes', metaDescription: 'Copy a VALORANT one-tap crosshair code for an outlined dot, an open center or a closed cyan cross. Compare all three on the same map before importing.',
+      metaTitle: 'VALORANT One-Tap Crosshair Codes: Dot or Cross? | AimCodes', metaDescription: 'Compare three static VALORANT one-tap crosshairs on Ascent. Try a white dot, a wide gap or a solid cyan cross at 1× and copy the code you can pick up fastest.',
     },
     vandal: {
       label: 'Vandal crosshairs', eyebrow: 'FIRST BULLET COMES FIRST', title: 'Best VALORANT crosshairs for the Vandal', intro: 'Stable crosshairs for head-level placement, controlled taps, and short Vandal bursts.', gridTitle: 'Vandal crosshairs to test',

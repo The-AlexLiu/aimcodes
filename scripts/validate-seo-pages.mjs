@@ -1,4 +1,7 @@
 import { agentDirectory } from '../src/data/agentDirectory.js'
+import { collectionDisplayIds } from '../src/data/catalogDisplay.js'
+import { collectionChoices } from '../src/seo/collectionChoices.js'
+import { collectionCopy } from '../src/seo/collectionContent.js'
 import { breadcrumbCopy } from '../src/seo/breadcrumbs.js'
 import { access, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -30,6 +33,42 @@ const indexedTitles = new Set()
 const indexedDescriptions = new Set()
 let generatedRoutes = 0
 const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+
+function checkCollectionList(html, locale, key, path, localizedCrosshairs) {
+  const profilePath = id => routePath(locale, { type: 'crosshair', crosshairId: id })
+  const items = collectionDisplayIds(key).map(id => localizedCrosshairs.find(item => item.id === id))
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  const list = schema['@graph'].find(node => node['@type'] === 'CollectionPage')?.mainEntity
+  if (list?.['@type'] !== 'ItemList' || list.numberOfItems !== items.length || list.itemListElement?.length !== items.length) {
+    errors.push(`${path}: ItemList count differs from the live gallery`)
+  }
+  // Test anchors separately from JSON-LD so a URL appearing in the schema
+  // or in a featured pick cannot mask a missing gallery link.
+  const [intro, gallery = ''] = html.split('<div class="collection-reference">')
+  const catalog = routePath(locale, { type: 'catalog' })
+  const links = part => [...part.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1])
+  const profiles = new Set(links(gallery).filter(href => href.startsWith(catalog) && href !== catalog))
+  if (profiles.size !== items.length) errors.push(`${path}: static profile count differs from the live gallery`)
+  for (const [index, item] of items.entries()) {
+    const href = profilePath(item.id)
+    if (!profiles.has(href)) errors.push(`${path}: missing gallery link for ${item.id}`)
+    const entry = list?.itemListElement?.[index]
+    if (entry?.position !== index + 1 || entry.url !== SITE_ORIGIN + href || entry.name !== item.shortName) {
+      errors.push(`${path}: expected ${item.id} at ItemList position ${index + 1}`)
+    }
+  }
+  for (const group of collectionChoices(locale, key, items)?.groups || []) {
+    const section = gallery.split(`<h2>${escapeHtml(group.label)}</h2>`)[1]?.split('</ul>')[0] || ''
+    const urls = links(section)
+    if (urls.length !== group.items.length || group.items.some((item, i) => urls[i] !== profilePath(item.id))) {
+      errors.push(`${path}: static and live choices differ for ${group.label}`)
+    }
+  }
+  const content = collectionCopy(locale, key)
+  for (const { id } of content.featuredCodes?.picks || content.quickPicks || []) {
+    if (!intro.includes(`href="${profilePath(id)}"`)) errors.push(`${path}: missing featured profile ${id}`)
+  }
+}
 
 for (const locale of Object.keys(localeRoutes)) {
   const t = createTranslator(locale)
@@ -113,14 +152,17 @@ for (const locale of Object.keys(localeRoutes)) {
           if (!html.includes(collectionPath)) errors.push(`${path}: missing contextual collection link ${collectionPath}`)
         }
       }
+      if (route.type === 'catalog') {
+        for (const id of indexableCrosshairIds) {
+          const href = routePath(locale, { type: 'crosshair', crosshairId: id })
+          if (!html.includes(`<a href="${href}"`)) errors.push(`${path}: no catalog link to ${id}`)
+        }
+      }
       if (route.type === 'collection') {
         if (!html.includes('"@type":"FAQPage"')) errors.push(`${path}: FAQPage structured data missing`)
         if (!html.includes(`<h2>${escapeHtml({ en: 'Common questions', es: 'Preguntas habituales', 'pt-BR': 'Dúvidas comuns', 'zh-CN': '大家常问', ja: 'よくある質問' }[locale])}</h2>`)) errors.push(`${path}: localized FAQ heading missing from initial HTML`)
         if (![...html.matchAll(/<nav\b[^>]*>/g)].some(([tag]) => tag.includes(`aria-label="${escapeHtml(breadcrumbCopy(locale).breadcrumb)}"`))) errors.push(`${path}: visible breadcrumb missing`)
-        for (const id of crosshairCollections[route.collectionKey].crosshairIds) {
-          const item = localizedCrosshairs.find((crosshairItem) => crosshairItem.id === id)
-          if (!item || !html.includes(routePath(locale, { type: 'crosshair', crosshairId: id }))) errors.push(`${path}: missing collection link for ${id}`)
-        }
+        checkCollectionList(html, locale, route.collectionKey, path, localizedCrosshairs)
       }
       if (route.type === 'players') {
         const players = proPlayerHubCopy(locale)

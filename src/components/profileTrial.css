@@ -1,0 +1,64 @@
+.profile-trial .trial-controls,
+.profile-trial .trial-row {
+  min-width: 0;
+}
+
+.trial-bounds {
+  margin-top: 14px;
+  color: #b3c3cc;
+  font: 650 14px/1.4 var(--display-font);
+}
+
+.profile-trial .trial-bounds [role=group] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.trial-bounds [role=group] > :is(div, button) {
+  display: grid;
+  align-content: center;
+  justify-content: stretch;
+  gap: 3px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.trial-bounds [role=group] > div {
+  border: 1px solid #415260;
+  border-radius: 6px;
+}
+
+.trial-bounds strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.profile-trial .trial-legend {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trial-hex {
+  width: 100%;
+}
+
+.trial-hex .color-hex {
+  justify-content: flex-start;
+  gap: 6px 12px;
+  margin-bottom: 0;
+}
+
+.trial-hex .color-hex-status:not(:empty) { margin: 6px 0 0; }
+
+@media (max-width: 420px) {
+  .profile-trial .trial-bounds strong { font-size: 14px; }
+  .profile-trial .trial-bounds [role=group] > :is(div, button) { padding-inline: 2px; }
+  .profile-trial .trial-row [role=group] { gap: 6px; }
+}

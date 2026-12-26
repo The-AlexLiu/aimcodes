@@ -76,6 +76,53 @@
   text-underline-offset: 4px;
 }
 
+/* Same native Ascent samples as ProfileTrial. The enlarged shape stays on a
+   plain surface so a low-contrast mark can still be identified and copied. */
+.collection-code-picks[data-scene] .comparison-scale:first-child .comparison-sample {
+  background-image: url('../assets/maps/ascent.jpg');
+  background-size: 914px 514px;
+  background-repeat: no-repeat;
+  background-position: calc(50% - 161px) calc(50% - 75px);
+  border-radius: 6px 0 0 6px;
+  margin-bottom: 4px;
+}
+
+.collection-code-picks[data-scene="light"] .comparison-scale:first-child .comparison-sample {
+  background-position: calc(50% + 275px) calc(50% + 199px);
+}
+
+.collection-code-picks[data-scene] .card-select .card-preview { grid-template-columns: 1fr 1fr; }
+.collection-code-picks[data-scene] .card-select .card-info { align-content: start; }
+.collection-code-picks[data-scene] .card-select .comparison-shape { font-variant-numeric: tabular-nums; }
+
+.shortlist-scene {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #c3d5de;
+}
+
+.shortlist-scene > div { display: flex; gap: 4px; }
+.shortlist-scene button {
+  min-height: 44px;
+  min-width: 56px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #455b6b;
+  background: #101e26;
+  color: #d6e2e7;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.shortlist-scene button[aria-pressed="true"] { border-color: #96e7df; background: #96e7df; color: #0b232b; }
+.shortlist-scene button:hover { border-color: #96e7df; }
+.shortlist-scene button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
 @media (min-width: 1060px) {
   .seo-page-intro.is-collection.has-previews {
     display: grid;
@@ -103,13 +150,14 @@
 }
 
 @media (max-width: 640px) {
-  .seo-page-intro.is-collection.has-previews { padding: 18px 14px; }
-  .is-collection.has-previews > .seo-breadcrumbs { gap: 4px 7px; margin: 0 24px 12px 0; }
-  .seo-page-intro.is-collection.has-previews h1 { font-size: clamp(27px, 8vw, 34px); }
-  :lang(ja) .seo-page-intro.is-collection.has-previews h1 { font-size: clamp(23px, 7.45vw, 32px); text-wrap: pretty; }
-  .seo-page-intro.is-collection.has-previews > p { margin-top: 10px; font-size: 14px; line-height: 1.5; }
-  .is-collection.has-previews .collection-code-picks { margin-top: 18px; }
-  .is-collection.has-previews .collection-code-picks h2 { font-size: 19px; }
+  .seo-page-intro.has-tool > .footprint { margin-top:10px }
+  .seo-page-intro.is-collection:is(.has-previews,.has-tool) { padding: 18px 14px; }
+  .is-collection:is(.has-previews,.has-tool) > .seo-breadcrumbs { gap: 4px 7px; margin: 0 24px 12px 0; }
+  .seo-page-intro.is-collection:is(.has-previews,.has-tool) h1 { font-size: clamp(27px, 8vw, 34px); }
+  :lang(ja) .seo-page-intro.is-collection:is(.has-previews,.has-tool) h1 { font-size: clamp(23px, 7.45vw, 32px); text-wrap: pretty; }
+  .seo-page-intro.is-collection:is(.has-previews,.has-tool) > p { margin-top: 10px; font-size: 14px; line-height: 1.5; }
+  .is-collection:is(.has-previews,.has-tool) .collection-code-picks { margin-top: 18px; }
+  .is-collection:is(.has-previews,.has-tool) .collection-code-picks h2 { font-size: 19px; }
   .article-featured-codes.collection-code-picks > div:not(.circle-next-actions) {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

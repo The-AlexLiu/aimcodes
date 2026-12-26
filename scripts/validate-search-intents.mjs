@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { crosshairCollections, getCatalogCrosshair, indexableCrosshairIds } from '../src/data/catalogManifest.js'
 import { parseCrosshairCode, updateCrosshairColor } from '../src/utils/crosshairCode.js'
+import { trials, trialPreview, trialStarters } from '../src/utils/profileTrial.js'
 import { localeRoutes } from '../src/i18n/localeRoutes.js'
 import { articleCopy } from '../src/seo/articles.js'
 import { collectionCopy } from '../src/seo/collectionContent.js'
@@ -67,9 +68,9 @@ for (const locale of Object.keys(localeRoutes)) {
     assert.equal(new Set(page.sections.map(s => s.paragraphs.join(' '))).size, 4)
     assert.equal(page.recommendedCrosshairIds.length, 4)
     for (const id of page.recommendedCrosshairIds) assert.ok(indexableCrosshairIds.includes(id))
-    const hasWidePresets = key === 'stretched' && (locale === 'en' || locale === 'pt-BR')
+    const hasWidePresets = key === 'stretched'
     const hasYellowComparison = locale === 'en' && key === 'yellowEnemies'
-    assert.equal(routeContentUpdatedAt(locale, { type: 'article', articleKey: key }), hasYellowComparison ? '2026-12-13' : key === 'stretched' ? '2026-12-22' : '2026-09-04')
+    assert.equal(routeContentUpdatedAt(locale, { type: 'article', articleKey: key }), hasYellowComparison || hasWidePresets ? '2026-12-26' : '2026-09-04')
     if (hasYellowComparison) {
       const { crosshairId, variants } = page.colorComparison
       const { code } = getCatalogCrosshair(crosshairId)
@@ -84,6 +85,32 @@ for (const locale of Object.keys(localeRoutes)) {
     }
     if (hasWidePresets) {
       assert.deepEqual(page.featuredCodes.ids, ['wide-axis-apex', 'wide-axis-bolt'])
+      assert.equal(page.quickLinks[0].fragment, 'trial')
+      assert.deepEqual(page.quickLinks[1].route, { type: 'collection', collectionKey: 'dot' })
+      const { rows } = page.sections.find(section => section.table).table
+      assert.deepEqual(rows.slice(1).map(([variant]) => variant), trials.stretched.variants)
+      for (const [index, [setting, ...dimensions]] of rows.entries()) {
+        const mode = index === 0 ? 'dot' : 'stretched'
+        const variant = index === 0 ? '2' : setting
+        if (index === 0) assert.match(setting, /2$/)
+        for (const color of trials[mode].colors) {
+          const measured = [false, true].map(outline => {
+            const { width, height } = trialPreview(mode, variant, color, outline)
+            return `${width} × ${height}`
+          })
+          assert.deepEqual(dimensions, measured, `${locale}: ${setting} must match the 1× preview`)
+        }
+      }
+      const placedIds = {
+        dot: collectionCopy(locale, 'dot').quickPickGroups[0].picks.map(pick => pick.id),
+        stretched: page.featuredCodes.ids,
+      }
+      for (const [mode, starters] of Object.entries(trialStarters)) {
+        assert.deepEqual(starters.map(row => row.id), placedIds[mode])
+        for (const { id, variant, color, outline } of starters) {
+          assert.equal(trialPreview(mode, variant, color, outline).code, getCatalogCrosshair(id).code)
+        }
+      }
       for (const id of page.featuredCodes.ids) {
         assert.ok(page.recommendedCrosshairIds.includes(id))
         assert.ok(crosshairCollections.horizontal.crosshairIds.includes(id))
@@ -106,7 +133,7 @@ for (const locale of Object.keys(localeRoutes)) {
     assert.equal(page.introCollectionKeys.length, 4, 'Keep mobile collection navigation focused')
     assert.ok(page.introCollectionKeys.includes(key))
     assert.ok(page.relatedArticleKeys.length >= 2)
-    assert.equal(routeContentUpdatedAt(locale, { type: 'collection', collectionKey: key }), key === 'horizontal' ? '2026-12-15' : '2026-09-04')
+    assert.equal(routeContentUpdatedAt(locale, { type: 'collection', collectionKey: key }), key === 'horizontal' ? '2026-12-26' : '2026-09-04')
     assert.ok(!titles.has(page.metaTitle))
     assert.ok(!descriptions.has(page.metaDescription), `${locale}: duplicate collection description`)
     titles.add(page.metaTitle)
