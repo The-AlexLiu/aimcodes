@@ -1,48 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { createTranslator } from '../i18n/translations.js'
+import { ContrastMethod } from './MapContrast.jsx'
+import { contrastCopy } from '../seo/mapContrastCopy.js'
+import { formatRatio, measureMap } from '../utils/mapContrast.js'
 import CrosshairCanvas from './CrosshairCanvas.jsx'
 import { previewBackgroundOptions } from '../data/previewOptions.js'
 import { routePath } from '../seo/routes.js'
-import { copyText } from '../utils/share.js'
+import HexValue from './HexValue.jsx'
 import { updateCrosshairColor } from '../utils/crosshairCode.js'
 
-function HexValue({ color, input, t }) {
-  const [status, setStatus] = useState('idle')
-  const valueRef = useRef(null)
-  const timer = useRef()
-  const value = color.hex.slice(1).toUpperCase()
-  const label = status === 'copied' ? t('actions.copiedShort') : input.action
-
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  async function copyHex() {
-    window.clearTimeout(timer.current)
-    try {
-      await copyText(value)
-      setStatus('copied')
-      timer.current = window.setTimeout(() => setStatus('idle'), 2000)
-    } catch {
-      setStatus('manual')
-      if (valueRef.current) window.getSelection()?.selectAllChildren(valueRef.current)
-    }
-  }
-
-  return (
-    <>
-      <div className="color-hex">
-        <code>#<span ref={valueRef}>{value}</span></code>
-        <button type="button" onClick={copyHex} aria-label={`${label} · ${color.name} ${value}`}>{label}</button>
-      </div>
-      <span role="status" className="color-hex-status">
-        {status === 'manual' ? input.manual : status === 'copied' ? `${label} · ${value}` : ''}
-      </span>
-    </>
-  )
-}
-
-export default function CrosshairColorComparison({ locale, crosshair, comparison, staticMap, StaticPreview }) {
+export default function CrosshairColorComparison({ locale, crosshair, comparison, staticMap, StaticPreview, onCopy, copiedId, entryState }) {
   const [background, setBackground] = useState('ascent')
   if (!crosshair) return null
+  const copy = contrastCopy[locale]
   const t = createTranslator(locale)
   const map = previewBackgroundOptions.find((item) => item.value === background) || previewBackgroundOptions[0]
   return (
@@ -60,7 +30,10 @@ export default function CrosshairColorComparison({ locale, crosshair, comparison
         {comparison.variants.map((color) => {
           const key = color.key
           const code = updateCrosshairColor(crosshair.code, { preset: color.preset })
-          const item = { ...crosshair, code, color: color.hex, colorKey: key }
+          const item = { ...crosshair, code, color: color.hex, colorKey: key, name: t('preview.colorVariant', { name: crosshair.shortName, color: color.name }) }
+          const { ratios, lowest } = measureMap(background, color.hex)
+          const codeKey = 'color-' + key
+          const copyLabel = copiedId === codeKey ? t('actions.copiedShort') : copy.fullCode
           const href = `${routePath(locale, { type: 'crosshair', crosshairId: crosshair.id })}?color=${key}&mapa=${background}`
           return (
             <article key={key}>
@@ -72,11 +45,26 @@ export default function CrosshairColorComparison({ locale, crosshair, comparison
                 {StaticPreview ? <StaticPreview crosshair={item} scale={1.25} />
                   : <CrosshairCanvas crosshair={item} scale={1.25} label={`${crosshair.shortName} · ${color.name}`} />}
               </div>
+              <span className="color-minimum" aria-live="polite">
+                {copy.lowest} · {copy.samples[background][lowest]} · {formatRatio(ratios[lowest], locale)}
+              </span>
+              {onCopy && <button type="button" className="footprint-copy" aria-label={copyLabel + ' · ' + color.name}
+                onClick={() => onCopy(item, { interactionSource: 'crosshair_comparison', feedbackKey: codeKey })}>
+                {copyLabel}
+              </button>}
+              <details className="contrast-code" data-entry-code={codeKey} open={entryState?.codes.has(codeKey) || undefined}>
+                <summary>{t('modal.code')}</summary>
+                <code>{code}</code>
+              </details>
               <a href={href} aria-label={`${comparison.openLabel} · ${color.name}`}>{comparison.openLabel} →</a>
             </article>
           )
         })}
       </div>
+      <ContrastMethod locale={locale} open={entryState?.contrastOpen} />
+      <a className="collection-guide" href={routePath(locale, { type: 'collection', collectionKey: 'visibility' }) + '#map-contrast'}>
+        {copy.title} →
+      </a>
     </section>
   )
 }

@@ -165,9 +165,18 @@ export const SEO_ROUTE_UPDATED_AT = Object.freeze({
     'collection:dot', 'collection:oneTap', 'collection:sheriff', 'collection:centerDot',
     'collection:small', 'collection:headshot', 'collection:funny', 'collection:pink', 'article:stretched',
   ].map(key => [`${locale}:${key}`, '2026-12-22']))),
+  ...Object.fromEntries(Object.keys(localeRoutes).flatMap(locale => [
+    'home:', 'article:colors', 'article:stretched', 'collection:dot', 'collection:small',
+    'collection:oneTap', 'collection:best', 'collection:sheriff', 'collection:visibility',
+    'collection:guardian', 'collection:outlaw', 'collection:marshal', 'collection:burst',
+    'collection:spray', 'collection:longRange', 'collection:horizontal',
+    'collection:cute', 'collection:funny', 'collection:pink',
+  ].map(key => [`${locale}:${key}`, '2026-12-26']))),
+  'en:article:yellowEnemies': '2026-12-26',
 })
 
 export function routeContentUpdatedAt(locale, route) {
+  if (route.type === 'trust') return trustCopy(locale, route.pageKey).updatedAt
   const pageDate = SEO_ROUTE_UPDATED_AT[routeUpdateKey(locale, route)]
   if (['catalog', 'crosshair', 'finder'].includes(route.type)) {
     const templateDate = SEO_ROUTE_UPDATED_AT[`${locale}:${route.type}:`] || '2026-11-13'

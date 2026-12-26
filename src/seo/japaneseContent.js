@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '../config/contact.js'
+
 const collectionRelations = Object.freeze({
   best: [['pro', 'beginner', 'small'], ['placement', 'dotVsCross'], ['comparison', 'preview']],
   pro: [['best', 'small', 'oneTap'], ['settings', 'placement'], ['comparison', 'preview']],
@@ -187,7 +189,40 @@ export const japaneseImportGuide = Object.freeze({
 
 export const japaneseTrust = Object.freeze({
   about: { eyebrow: 'AIMCODESについて', title: 'コードを試してから選べる場所', intro: 'AimCodesは、VALORANTクロスヘアコードを同じ条件で比較し、マップ上で確認してからコピーできるファンサイトです。', sections: [{ title: '掲載するコード', paragraphs: ['データベースのコードは解析できることを確認し、実際に描画できる形だけを公開します。選手設定は参照元と確認日を保存し、確認できないものは公開対象にしません。'] }, { title: '選びやすくするために', paragraphs: ['同じ形の色違いを大量に並べるのではなく、中心の見え方や用途が異なる設定をまとめます。'] }, { title: '連絡先', paragraphs: ['誤りや古い情報を見つけた場合は contact@aimcodes.com へお知らせください。'] }], metaDescription: 'AimCodesがVALORANTクロスヘアコードを確認・整理・公開する方法と、サイトの目的を説明します。' },
-  privacy: { eyebrow: 'プライバシー', title: 'プライバシーとCookie', intro: 'AimCodesで扱うアクセス情報、ブラウザ保存データ、分析ツールについて説明します。', sections: [{ title: 'ブラウザ内のデータ', paragraphs: ['保存したクロスヘアなど一部の設定は、利用中のブラウザ内に保存されます。'] }, { title: 'アクセス解析', paragraphs: ['サイト改善のため、Google Analyticsなどで集計された利用状況を確認する場合があります。Microsoft Clarityでは、ヒートマップとセッション録画でクリックやスクロールを確認します。Cookie保存の同意は初期状態で拒否として送信し、Clarityの分析用・広告用Cookieは使用しません。そのため、それらのCookieによるページ間の訪問の関連付けはできません。https://aimcodes.com/ja/?analytics_optout=1 を開くと、このブラウザでGA4とClarityを停止できます。analytics_optin=1 で再開できます。Microsoftのデータ処理については https://privacy.microsoft.com/privacystatement をご覧ください。'] }, { title: 'デジタル商品の購入', paragraphs: ['AimCodes Crosshair Packの購入時には、配信と復元に必要なメールアドレス、注文番号、選択した設定、アクセス権、再生成履歴を保存します。決済はPayPalが処理し、AimCodesがカード番号全体を受け取ったり保存したりすることはありません。アクセスリンクの送信時にはResendがメールアドレスを処理する場合があります。'] }, { title: 'お問い合わせ', paragraphs: ['プライバシーに関する質問は contact@aimcodes.com へ送ってください。'] }], metaDescription: 'AimCodesのCookie、アクセス解析、ブラウザ内データの扱いについて説明します。' },
-  terms: { eyebrow: '利用条件', title: '利用規約とファンコンテンツ', intro: 'AimCodesの利用条件と、Riot Gamesとは独立したファンプロジェクトであることを説明します。', sections: [{ title: 'サイトの利用', paragraphs: ['掲載情報とツールは現状のまま提供されます。ゲーム内で使う前に自分の環境で確認してください。'] }, { title: '商標と素材', paragraphs: ['VALORANTおよび関連する名称はRiot Gamesの商標です。AimCodesはRiot Gamesの承認・支援を受けたサービスではありません。'] }, { title: '連絡先', paragraphs: ['権利や掲載内容に関する連絡は contact@aimcodes.com へお願いします。'] }], metaDescription: 'AimCodesの利用条件とVALORANTファンコンテンツとしての位置付けを説明します。' },
-  contact: { eyebrow: 'お問い合わせ', title: '問題を見つけましたか？', intro: '古いコード、表示の不具合、翻訳の誤りはメールでお知らせください。', sections: [{ title: 'メール', paragraphs: ['contact@aimcodes.com へ、ページURL・問題の内容・可能であればスクリーンショットを送ってください。'] }, { title: 'コードの報告', paragraphs: ['選手のクロスヘアが変わった場合は、本人の配信・プロフィール・投稿など確認できる参照元も添えてください。'] }], metaDescription: 'AimCodesへの問い合わせ方法。コード、表示、翻訳の問題をメールで報告できます。' },
+  privacy: {
+    eyebrow: 'プライバシー', title: 'プライバシーとCookie', updatedAt: '2026-12-26',
+    intro: 'AimCodesで扱うアクセス情報、ブラウザ保存データ、分析ツールについて説明します。',
+    sections: [
+      { title: 'このブラウザでのアクセス解析', paragraphs: [
+        'AimCodesはアカウント登録なしで利用できます。Google Analytics 4では閲覧ページ、コードのコピーなどの操作、流入元、端末、ブラウザ、おおよその地域を集計し、使いにくい箇所の改善に役立てています。',
+        'Microsoft Clarityでは、ヒートマップとセッション録画のためにページ上の操作を記録します。初期設定では、分析用と広告用のCookie保存を拒否する信号をClarityに送っています。',
+        'GA4とClarityの設定はこのブラウザに適用されます。サイトデータを削除するとこの設定も消えます。',
+      ] },
+      { title: 'ブラウザ内のデータ', paragraphs: ['最近使ったクロスヘア、プレビュー設定、チャレンジの状態、作戦ボードの内容をこのブラウザに保存する場合があります。許可されている場合は分析用のCookieを使うことがあります。'] },
+      { title: '過去の記録', paragraphs: ['クロスヘアパックの販売は終了しました。お問い合わせの対応や保存義務のために過去の取引記録を保持する場合があります。'] },
+      { title: '広告と同意', paragraphs: ['現在、ツールの利用に広告用Cookieは必要ありません。今後Google広告を導入する場合、Googleとそのパートナーは広告の配信や測定、表示回数の制御にCookieなどを使う場合があります。欧州経済領域、英国、スイスでは、パーソナライズ広告の配信前にGoogle認定の同意メッセージを表示します。'] },
+      { title: 'お問い合わせ', paragraphs: ['プライバシーに関する質問や削除のご依頼は、下記のメールアドレスまでお送りください。'] },
+    ],
+    metaDescription: 'AimCodesのCookie、アクセス解析、ブラウザ内データの扱いについて説明します。',
+  },
+  terms: {
+    eyebrow: '利用条件', title: '利用規約とファンコンテンツ', updatedAt: '2026-12-26',
+    intro: 'AimCodesの利用条件と、Riot Gamesとは独立したファンプロジェクトであることを説明します。',
+    sections: [
+      { title: 'サイトの利用', paragraphs: ['掲載情報とツールは現状のまま提供されます。ゲーム内で使う前に自分の環境で確認してください。'] },
+      { title: '商標と素材', paragraphs: ['VALORANTおよび関連する名称はRiot Gamesの商標です。AimCodesはRiot Gamesの承認・支援を受けたサービスではありません。'], links: [{ label: 'Riot Gamesのファンコンテンツ規定', url: 'https://www.riotgames.com/en/legal' }] },
+      { title: '連絡先', paragraphs: ['権利や掲載内容に関するご連絡には、該当するページのURLとご希望の対応をご記入ください。'] },
+    ],
+    metaDescription: 'AimCodesの利用条件とVALORANTファンコンテンツとしての位置付けを説明します。',
+  },
+  contact: {
+    eyebrow: 'お問い合わせ', title: '問題を見つけましたか？', updatedAt: '2026-12-26',
+    intro: '古いコード、表示の不具合、翻訳の誤りはメールでお知らせください。',
+    sections: [
+      { title: 'メール', paragraphs: ['ページのURLと問題の内容をお知らせください。パスワードなどの機密情報は送らないでください。'], links: [{ label: CONTACT_EMAIL, url: CONTACT_MAILTO }] },
+      { title: 'コードの報告', paragraphs: ['選手のクロスヘアが変わった場合は、本人の配信・プロフィール・投稿など確認できる参照元も添えてください。'] },
+      { title: '権利やプライバシーに関するご依頼', paragraphs: ['対象の素材や情報、ご希望の対応をご記入ください。内容の確認と返信のために使用します。'] },
+    ],
+    metaDescription: 'AimCodesへの問い合わせ方法。コード、表示、翻訳の問題をメールで報告できます。',
+  },
 })

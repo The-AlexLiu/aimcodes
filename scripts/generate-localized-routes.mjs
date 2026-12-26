@@ -1,4 +1,5 @@
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
+import { collectionDisplayIds } from '../src/data/catalogDisplay.js'
 import { collectionChoices } from '../src/seo/collectionChoices.js'
 import { relatedProfiles } from '../src/utils/profileAlternatives.js'
 import { decoderExampleId, decodedSettingRows } from '../src/seo/crosshairSettings.js'
@@ -199,7 +200,7 @@ function structuredData(locale, route, crosshair, localizedCrosshairs) {
 
   if (route.type === 'catalog' || route.type === 'collection' || route.type === 'players') {
     const collectionIds = route.type === 'collection'
-      ? crosshairCollections[route.collectionKey].crosshairIds
+      ? collectionDisplayIds(route.collectionKey)
       : route.type === 'players'
         ? proPlayerProfiles.map((profile) => profile.crosshairId)
       : indexableCrosshairIds
@@ -212,6 +213,7 @@ function structuredData(locale, route, crosshair, localizedCrosshairs) {
       isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
       mainEntity: {
         '@type': 'ItemList',
+        ...(route.type === 'collection' ? { numberOfItems: collectionIds.length } : {}),
         itemListElement: collectionIds.map((id, index) => ({
           '@type': 'ListItem',
           position: index + 1,
@@ -467,8 +469,7 @@ function isGuideArticle(route) {
 
 function seoBlock(locale, route, crosshair, localizedCrosshairs, indexed, agentHero) {
   const isCollection = route.type === 'collection'
-  const immediate = isCollection || route.type === 'home' || route.type === 'crosshair'
-  const shell = immediate ? '.collection-reference' : '.seo-static-shell'
+  const shell = isCollection || route.type === 'home' || route.type === 'crosshair' ? '.collection-reference' : '.seo-static-shell'
   const config = localeRoutes[locale]
   const metadata = routeMetadata(locale, route, crosshair)
   const alternateLinks = (indexed ? alternateUrls(route) : [])
@@ -507,8 +508,16 @@ ${alternateLocales}
     <meta name="twitter:image" content="${metadata.image}" />
     <meta name="twitter:image:alt" content="${escapeHtml(metadata.imageAlt)}" />
     <script type="application/ld+json">${jsonLd(schema)}</script>
-    ${isGuideArticle(route) ? '' : `<style id="aimcodes-static-seo">html,body{margin:0;background:#091117;color:#eef2f4}${shell}{${immediate ? '' : 'visibility:hidden;content-visibility:hidden;animation:aimcodes-show-static-fallback 0s 6s forwards;'}max-width:1180px;overflow-wrap:anywhere;margin:0 auto;padding:64px 28px;color:#eef2f4;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}${immediate ? '' : '@keyframes aimcodes-show-static-fallback{to{visibility:visible;content-visibility:visible}}'}${shell} h1{max-width:900px;font-size:52px;line-height:1.1}${shell} p{max-width:760px;color:#aeb8bf;font-size:16px;line-height:1.65}${shell} a{color:#ff827d}${shell} :is(img,video){max-width:100%;height:auto}${shell} table{display:block;max-width:100%;overflow-x:auto}.seo-static-hero-image{display:block;width:min(100%,960px);height:auto;margin:26px 0;border:1px solid #36434d;border-radius:8px}.seo-static-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.seo-static-links a{padding:10px 14px;border:1px solid #46535e;border-radius:6px;text-decoration:none}.seo-static-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.seo-static-card{min-width:0;padding:14px;border:1px solid #36434d;border-radius:8px}.seo-static-card img{width:100%;height:auto}.seo-static-card summary{min-height:44px;cursor:pointer;display:list-item;padding:12px 0;box-sizing:border-box}${shell} code{display:block;margin:18px 0;padding:14px;overflow-wrap:anywhere;background:#0d151b;border:1px solid #36434d;border-radius:6px}@media(max-width:680px){${shell}{padding:36px 18px}${shell} h1{font-size:36px;line-height:1.12}}</style>
-    ${immediate ? '' : '<noscript><style>.seo-static-shell{visibility:visible;content-visibility:visible;animation:none}</style></noscript>'}`}
+    ${isGuideArticle(route) ? '' : `<style id="aimcodes-static-seo">html,body{margin:0;background:#091117;color:#eef2f4}${shell}{max-width:1180px;overflow-wrap:anywhere;margin:0 auto;padding:64px 28px;color:#eef2f4;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}${shell} h1{max-width:900px;font-size:52px;line-height:1.1}${shell} p{max-width:760px;color:#aeb8bf;font-size:16px;line-height:1.65}${shell} a{color:#ff827d}${shell} :is(img,video){max-width:100%;height:auto}${shell} table{display:block;max-width:100%;overflow-x:auto}.seo-static-hero-image{display:block;width:min(100%,960px);height:auto;margin:26px 0;border:1px solid #36434d;border-radius:8px}.seo-static-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.seo-static-links a{padding:10px 14px;border:1px solid #46535e;border-radius:6px;text-decoration:none}.seo-static-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.seo-static-card{min-width:0;padding:14px;border:1px solid #36434d;border-radius:8px}.seo-static-card img{width:100%;height:auto}.seo-static-card summary{min-height:44px;cursor:pointer;display:list-item;padding:12px 0;box-sizing:border-box}${shell} code{display:block;margin:18px 0;padding:14px;overflow-wrap:anywhere;background:#0d151b;border:1px solid #36434d;border-radius:6px}@media(max-width:680px){${shell}{padding:36px 18px}${shell} h1{font-size:36px;line-height:1.12}}</style>`}
+    ${isCollection ? `<style>
+      .collection-reference:has(> [data-gallery-preview]){max-width:none;padding:0 0 36px}
+      [data-gallery-preview] .card-select{color:inherit}
+      [data-gallery-preview] summary{max-width:calc(100% - 18px);text-align:center}
+      [data-gallery-preview] summary::before{content:"▸"}
+      [data-gallery-preview] details[open] summary::before{content:"▾"}
+      [data-gallery-preview] details code{margin-bottom:0;padding:8px;white-space:pre-wrap;user-select:all;font-size:12px}
+      #collection .crosshair-card:has(.card-code) .card-select{height:auto}
+    </style>` : ''}
     ${seoEnd}`
 }
 
@@ -529,9 +538,9 @@ function staticAgentBreadcrumb(locale, name) {
   return `<nav aria-label="${escapeHtml(copy.breadcrumb)}"><a href="${routePath(locale, { type: 'home' })}">${escapeHtml(copy.home)}</a> / <a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(copy.agents)}</a> / <span aria-current="page">${escapeHtml(name)}</span></nav>`
 }
 
-function staticCollectionLinks(locale, key, items) {
+function staticCollectionLinks(locale, key, items, previewItems) {
   const choices = collectionChoices(locale, key, items)
-  if (!choices) return staticLinks(locale, items)
+  if (!choices) return staticLinks(locale, items.filter(item => !previewItems.includes(item)))
   const groups = choices.groups.map(({ label, items }) => {
     const links = items.map(item => `<li><a href="${routePath(locale, { type: 'crosshair', crosshairId: item.id })}">${escapeHtml(item.shortName)}</a></li>`).join('')
     return `<section><h2>${escapeHtml(label)}</h2><ul class="seo-static-links">${links}</ul></section>`
@@ -571,7 +580,7 @@ function staticCrosshairCards(locale, items, heading, { preserveOpenCode = false
 function staticTopicLinks(locale) {
   const localized = seoCopy(locale)
   const collections = DISCOVERABLE_COLLECTION_KEYS.map((collectionKey) => `<a href="${routePath(locale, { type: 'collection', collectionKey })}">${escapeHtml(collectionCopy(locale, collectionKey).label)}</a>`).join('')
-  const resources = `<a href="${routePath(locale, { type: 'guide' })}">${escapeHtml(localized.footer.guide)}</a>${SEO_ARTICLE_KEYS.filter((key) => !agentDirectory.some((agent) => agent.id === key)).map((articleKey) => `<a href="${routePath(locale, { type: 'article', articleKey })}">${escapeHtml(articleCopy(locale, articleKey).title)}</a>`).join('')}${SEO_TOOL_KEYS.map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')}${TRUST_PAGE_KEYS.map((pageKey) => `<a href="${routePath(locale, { type: 'trust', pageKey })}">${escapeHtml(trustCopy(locale, pageKey).title)}</a>`).join('')}`
+  const resources = `<a href="${routePath(locale, { type: 'guide' })}">${escapeHtml(localized.footer.guide)}</a>${SEO_ARTICLE_KEYS.filter((key) => !agentDirectory.some((agent) => agent.id === key)).map((articleKey) => `<a href="${routePath(locale, { type: 'article', articleKey })}">${escapeHtml(articleCopy(locale, articleKey).title)}</a>`).join('')}${SEO_TOOL_KEYS.map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')}`
   return `<nav><section><h2>${escapeHtml(localized.topics.title)}</h2><div class="seo-static-links">${collections}</div></section><section><h2>${escapeHtml(localized.footer.resources)}</h2><div class="seo-static-links"><a href="${routePath(locale, { type: 'agents' })}">${escapeHtml(agentsCopy(locale).nav)}</a>${resources}</div></section></nav>`
 }
 
@@ -619,6 +628,20 @@ function renderEntry(props) {
   return entry.includes('data-entry-copy=') ? `${entry}<script>(${enableEntryCopy.toString()})()</script>` : entry
 }
 
+// Visible both with scripting disabled and when a module request fails.
+// The interactive route replaces this note together with the static guide.
+function staticToolHelp(locale) {
+  const note = {
+    en: 'The controls need JavaScript. If they don’t appear, you can still browse and copy crosshair codes.',
+    es: 'Los controles requieren JavaScript. Si no aparecen, puedes consultar y copiar los códigos de mira.',
+    'pt-BR': 'Os controles precisam de JavaScript. Se não aparecerem, você ainda pode ver e copiar os códigos de mira.',
+    'zh-CN': '互动功能需要 JavaScript。如果控件没有出现，你仍可去准星库查看和复制代码。',
+    ja: '操作にはJavaScriptが必要です。ボタンが表示されない場合も、一覧からクロスヘアコードを選んでコピーできます。',
+  }[locale]
+  const browse = createTranslator(locale)('nav.explore')
+  return `<p class="static-tool-help">${escapeHtml(note)} <a href="${routePath(locale, { type: 'catalog' })}">${escapeHtml(browse)} →</a></p>`
+}
+
 function staticBody(locale, route, crosshair, localizedCrosshairs) {
   if (isGuideArticle(route)) return renderEntry({ locale, route, items: localizedCrosshairs, staticMap: maps.ascent })
   const localized = seoCopy(locale)
@@ -662,12 +685,19 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
       .filter((key) => discoverableCollectionSet.has(key))
       .map((key) => `<a href="${routePath(locale, { type: 'collection', collectionKey: key })}">${escapeHtml(collectionCopy(locale, key).label)}</a>`).join('')
     const topicNav = introLinks ? `<nav aria-label="${escapeHtml(localized.topics.title)}">${introLinks}</nav>` : ''
-    // Featured cards retain their previews and codes. The theme index below
-    // also includes those cards so each theme works without the app bundle.
-    const collectionList = staticCollectionLinks(locale, route.collectionKey, items)
+    // Keep the original records for independent recommendations in the intro.
+    // Only the gallery and its filters use the deduplicated browse order.
+    const displayItems = collectionDisplayIds(route.collectionKey).map(id => items.find(item => item.id === id))
+    const needsPreview = discoverableCollectionSet.has(route.collectionKey)
+      && !collection.featuredCodes && !collection.quickPicks?.length && !['pink', 'visibility', 'funny'].includes(route.collectionKey)
+    const previewItems = needsPreview ? displayItems.slice(0, 6) : []
+    // Keep theme groups complete, but don't list the same cards twice in a flat index.
+    const collectionList = staticCollectionLinks(locale, route.collectionKey, displayItems, previewItems)
     const related = `${(collection.relatedCollectionKeys || []).filter((relatedCollectionKey) => discoverableCollectionSet.has(relatedCollectionKey)).map((relatedCollectionKey) => `<a href="${routePath(locale, { type: 'collection', collectionKey: relatedCollectionKey })}">${escapeHtml(collectionCopy(locale, relatedCollectionKey).title)}</a>`).join('')}${(collection.relatedArticleKeys || []).map((articleKey) => `<a href="${routePath(locale, { type: 'article', articleKey })}">${escapeHtml(articleCopy(locale, articleKey).title)}</a>`).join('')}${(collection.relatedToolKeys || []).map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')}`
     const faq = collection.faq.map(([question, answer]) => `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('')
-    const gallery = route.collectionKey === 'funny' ? staticCrosshairCards(locale, items.slice(0, 12), collection.gridTitle, { preserveOpenCode: true }) : ''
+    const gallery = previewItems.length
+      ? renderToStaticMarkup(createElement(StaticCollectionGallery, { locale, items: previewItems, count: displayItems.length }))
+      : route.collectionKey === 'funny' ? staticCrosshairCards(locale, displayItems.slice(0, 12), collection.gridTitle, { preserveOpenCode: true }) : ''
     const list = collection.featuredCodes
       ? `<section id="collection"><h2>All circle crosshairs</h2>${collectionList}</section>${topicNav}`
       : collectionList
@@ -675,7 +705,7 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
     return renderEntry({ locale, route, items, referenceHtml, staticMap: maps.ascent })
   }
   if (route.type === 'finder') {
-    return `<main class="seo-static-shell"><h1>${escapeHtml(createTranslator(locale)('finder.title'))}</h1><p>${escapeHtml(localized.meta.finderDescription)}</p><h2>${escapeHtml(createTranslator(locale)('finder.testBriefLabel'))}</h2><p>${escapeHtml(createTranslator(locale)('finder.subtitle'))}</p><p>${escapeHtml(createTranslator(locale)('finder.legendReady'))} · ${escapeHtml(createTranslator(locale)('finder.legendEarly'))}</p><a href="${routePath(locale, { type: 'catalog' })}">${escapeHtml(localized.footer.browse)}</a></main>`
+    return `<main class="seo-static-shell"><h1>${escapeHtml(createTranslator(locale)('finder.title'))}</h1><p>${escapeHtml(localized.meta.finderDescription)}</p>${staticToolHelp(locale)}<h2>${escapeHtml(createTranslator(locale)('finder.testBriefLabel'))}</h2><p>${escapeHtml(createTranslator(locale)('finder.subtitle'))}</p><p>${escapeHtml(createTranslator(locale)('finder.legendReady'))} · ${escapeHtml(createTranslator(locale)('finder.legendEarly'))}</p></main>`
   }
   if (route.type === 'paid') {
     const content = freeSiteCopy(locale)
@@ -835,17 +865,11 @@ function staticBody(locale, route, crosshair, localizedCrosshairs) {
     const related = SEO_TOOL_KEYS.filter((toolKey) => toolKey !== route.toolKey).map((toolKey) => `<a href="${routePath(locale, { type: 'tool', toolKey })}">${escapeHtml(seoToolCopy(locale, toolKey).title)}</a>`).join('')
     const tips = tool.tips.map((tip) => `<article><h3>${escapeHtml(tip.title)}</h3><p>${escapeHtml(tip.body)}</p></article>`).join('')
     const faq = tool.faq.map(([question, answer]) => `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('')
-    return `<main class="seo-static-shell"><nav aria-label="${escapeHtml(breadcrumbCopy(locale).breadcrumb)}"><a href="${routePath(locale, { type: 'home' })}">AimCodes</a> / <span>${escapeHtml(tool.title)}</span></nav><h1>${escapeHtml(tool.title)}</h1><p>${escapeHtml(tool.intro)}</p>${route.toolKey === 'playbook' ? staticPlaybookExample(locale, tool) : ''}${decoderExample}<section><h2>${escapeHtml(tool.guideTitle)}</h2><p>${escapeHtml(tool.guideIntro)}</p>${tool.mapsList ? `<h3>${escapeHtml(tool.mapsTitle)}</h3><p>${escapeHtml(tool.mapsList)}</p>` : ''}${tips}</section><section><h2>${escapeHtml(staticFaqLabel(locale))}</h2>${faq}</section><nav class="seo-static-links">${related}${route.toolKey === 'generator' ? [routePath(locale, { type: 'catalog' }), routePath(locale, { type: 'guide' }), routePath(locale, { type: 'article', articleKey: 'settings' })].map((href, index) => `<a href="${href}">${escapeHtml(reviewCopy(locale).toolLinks[index])}</a>`).join('') : ''}<a href="${routePath(locale, { type: 'finder' })}">${escapeHtml(localized.meta.finderTitle)}</a></nav></main>`
+    return `<main class="seo-static-shell"><nav aria-label="${escapeHtml(breadcrumbCopy(locale).breadcrumb)}"><a href="${routePath(locale, { type: 'home' })}">AimCodes</a> / <span>${escapeHtml(tool.title)}</span></nav><h1>${escapeHtml(tool.title)}</h1><p>${escapeHtml(tool.intro)}</p>${staticToolHelp(locale)}${route.toolKey === 'playbook' ? staticPlaybookExample(locale, tool) : ''}${decoderExample}<section><h2>${escapeHtml(tool.guideTitle)}</h2><p>${escapeHtml(tool.guideIntro)}</p>${tool.mapsList ? `<h3>${escapeHtml(tool.mapsTitle)}</h3><p>${escapeHtml(tool.mapsList)}</p>` : ''}${tips}</section><section><h2>${escapeHtml(staticFaqLabel(locale))}</h2>${faq}</section><nav class="seo-static-links">${related}${route.toolKey === 'generator' ? [routePath(locale, { type: 'catalog' }), routePath(locale, { type: 'guide' }), routePath(locale, { type: 'article', articleKey: 'settings' })].map((href, index) => `<a href="${href}">${escapeHtml(reviewCopy(locale).toolLinks[index])}</a>`).join('') : ''}<a href="${routePath(locale, { type: 'finder' })}">${escapeHtml(localized.meta.finderTitle)}</a></nav></main>`
   }
   if (route.type === 'trust') {
-    const page = trustCopy(locale, route.pageKey)
-    const sections = page.sections.map((section) => {
-      const paragraphs = section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')
-      const bullets = section.bullets?.length ? `<ul>${section.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>` : ''
-      const links = section.links?.length ? `<div class="seo-static-links">${section.links.map((link) => `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`).join('')}</div>` : ''
-      return `<section><h2>${escapeHtml(section.title)}</h2>${paragraphs}${bullets}${links}</section>`
-    }).join('')
-    return `<main class="seo-static-shell"><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.intro)}</p><p>${escapeHtml(page.updated)}: ${page.updatedAt}</p>${sections}</main>`
+    const page = renderToStaticMarkup(createElement(TrustPage, { locale, pageKey: route.pageKey, snapshot: true }))
+    return `<main class="seo-static-shell">${page}</main>`
   }
   if (route.type === 'crosshair' && crosshair) {
     const indexableItems = indexableCrosshairIds.map((id) => localizedCrosshairs.find((item) => item.id === id))
@@ -864,7 +888,9 @@ function replaceRoot(html, body) {
 function localizedHtml(template, locale, route, crosshair, localizedCrosshairs, indexed) {
   const config = localeRoutes[locale]
   const metadata = routeMetadata(locale, route, crosshair)
+  // Keep site information reachable inside the fallback, even when a script fails.
   const fallback = staticBody(locale, route, crosshair, localizedCrosshairs)
+    .replace('</main>', `${staticInfoLinks[locale]}</main>`)
   // Use the actual agent art, never its separate social sharing image.
   const agentHero = fallback.match(/<img class="seo-static-hero-image" src="(\/images\/agents\/[^"]+)"/)?.[1]
   return replaceRoot(
@@ -872,10 +898,8 @@ function localizedHtml(template, locale, route, crosshair, localizedCrosshairs, 
       .replace(/<html lang="[^"]*">/, `<html lang="${config.htmlLang}">`)
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(metadata.title)}</title>`)
       .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(metadata.description)}" />`),
-    // A hidden fallback should not race the hero and app for five video posters.
-    // Keep native videos, posters and controls available without JavaScript.
-    agentHero ? fallback.replace(/<img class="seo-static-hero-image"[^>]*>/, '<noscript>$&</noscript>')
-      .replaceAll('<video ', '<video loading="lazy" ') : fallback,
+    // Display the preloaded hero while the interactive page loads, defer its videos.
+    agentHero ? fallback.replaceAll('<video ', '<video loading="lazy" ') : fallback,
   )
 }
 
@@ -886,8 +910,15 @@ const renderer = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null, ws: false },
   optimizeDeps: { noDiscovery: true, include: [] },
 })
-const { default: PageEntry } = await renderer.ssrLoadModule('/scripts/render-collection-entry.jsx')
-  .finally(() => renderer.close())
+const [{ default: PageEntry }, { default: TrustPage }, { SiteInfoLinks }, { default: StaticCollectionGallery }] = await Promise.all([
+  renderer.ssrLoadModule('/scripts/render-collection-entry.jsx'),
+  renderer.ssrLoadModule('/src/components/TrustPage.jsx'),
+  renderer.ssrLoadModule('/src/components/SiteFooter.jsx'),
+  renderer.ssrLoadModule('/scripts/StaticCollectionGallery.jsx'),
+]).finally(() => renderer.close())
+const staticInfoLinks = Object.fromEntries(Object.keys(localeRoutes).map(locale => [
+  locale, renderToStaticMarkup(createElement(SiteInfoLinks, { locale, compact: true })),
+]))
 
 for (const { id } of catalogCrosshairs) {
   if (featuredCrosshairIds.includes(id)) continue

@@ -5,6 +5,8 @@ import test from 'node:test'
 import { catalogCrosshairs as items, crosshairCollections, indexableCrosshairIds } from '../src/data/catalogManifest.js'
 import { parseCrosshairCode } from '../src/utils/crosshairCode.js'
 import { crosshairRects } from '../src/utils/crosshairRects.js'
+import { profileGeometry } from '../src/utils/profileGeometry.js'
+import { collectionDisplayIds } from '../src/data/catalogDisplay.js'
 import {
   comparisonPair, comparisonPairs, comparisonParams, previewFootprint, readComparison, sampleSizes,
 } from '../src/utils/previewFootprint.js'
@@ -25,6 +27,44 @@ test('curated examples belong to their collections and are different', () => {
     for (const item of [left, right]) assert.ok(crosshairCollections[context].crosshairIds.includes(item.id))
     assert.ok(sampleSizes.some(size => previewFootprint(left, size).touched !== previewFootprint(right, size).touched))
   }
+})
+
+test('practice drills match visible catalog examples and their measured coverage', () => {
+  // Each row holds the left/right counts at 6×6, 12×12 and 20×20. Some
+  // comparisons tie or reverse as the reference area reaches outer marks.
+  const counts = {
+    sheriff: [[16, 32], [16, 32], [16, 32]],
+    guardian: [[8, 3], [32, 3], [32, 3]],
+    outlaw: [[0, 0], [0, 12], [12, 60]],
+    marshal: [[16, 9], [16, 33], [16, 45]],
+    burst: [[15, 35], [15, 35], [15, 35]],
+    spray: [[16, 4], [40, 8], [40, 8]],
+    longRange: [[1, 1], [1, 5], [1, 5]],
+  }
+  for (const [key, expected] of Object.entries(counts)) {
+    const pair = comparisonPair(items, key)
+    for (const locale of ['en', 'es', 'ja', 'pt-BR', 'zh-CN']) assert(footprintCopy(locale)[key])
+    for (const profile of pair) {
+      assert(collectionDisplayIds(key).includes(profile.id))
+      assert(indexableCrosshairIds.includes(profile.id))
+    }
+    assert.deepEqual(sampleSizes.map(size => pair.map(profile => previewFootprint(profile, size).touched)), expected, key)
+  }
+  const settings = key => comparisonPair(items, key).map(item => profileGeometry(item).settings)
+  const [dot, thick] = settings('sheriff')
+  assert(dot.outline.enabled && !dot.inner.enabled && !dot.outer.enabled)
+  assert.deepEqual([dot.dot.size, thick.dot.size, thick.inner.thickness], [2, 2, 4])
+  const [gap, point] = settings('guardian')
+  assert.deepEqual([gap.inner.offset, gap.inner.horizontalLength, point.dot.size], [2, 4, 1])
+  assert(point.dot.enabled && point.inner.enabled)
+  assert.deepEqual(settings('outlaw').map(s => s.inner.offset), [6, 6])
+  assert(settings('marshal')[1].outer.enabled)
+  for (const profile of settings('burst')) {
+    assert(!profile.firingError.enabled)
+    assert.deepEqual([profile.inner.horizontalLength, profile.inner.thickness], [2, 3])
+  }
+  assert.deepEqual(settings('spray').map(s => s.inner.offset), [1, 1])
+  assert.deepEqual(settings('longRange').map(s => s.outer.enabled), [false, true])
 })
 
 test('all profile measurements agree with a cell-by-cell scan of the 1× renderer', () => {

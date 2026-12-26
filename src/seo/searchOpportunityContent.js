@@ -25,15 +25,8 @@ const collectionUpdates = {
     },
     small: {
       introCollectionKeys: ['small', 'dot', 'plus', 'oneTap'],
-      intro: 'The cyan and white crosses leave the center open. Choose the thicker white dot if thin lines disappear against the map.',
       metaTitle: 'Small VALORANT Crosshair Codes – Tiny Crosses & Dots | AimCodes',
-      metaDescription: 'Compare and copy three small VALORANT crosshairs. Try a tiny cyan cross with an outline, a white cross with a wider gap or a thick dot with short lines.',
-      quickPicksTitle: 'Two tiny crosses and a thicker dot',
-      quickPicks: [
-        { id: 'micro-gap-apex', label: 'Cyan cross', reason: 'Offset 1, outline on' },
-        { id: 'micro-gap-bolt', label: 'White cross', reason: 'Offset 2, outline off' },
-        { id: 'small-dot-thick', label: 'Thick white dot', reason: 'Size 2, line thickness 4' },
-      ],
+      metaDescription: 'Compare three small VALORANT crosshairs in a 6×6 square. See how much each covers on Ascent and copy the code for a tiny cross or a thick white center.',
       settingsTitle: 'Small crosshair settings: length, thickness and gap',
       settings: [
         'Both crosses use inner lines of length 1 and thickness 1 with the center dot off. Micro Gap Apex has offset 1 and an outline. Micro Gap Bolt has offset 2 and no outline.',

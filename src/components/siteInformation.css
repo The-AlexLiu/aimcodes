@@ -1,0 +1,95 @@
+.site-info-links.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 28px;
+  padding: 18px 0;
+  border-top: 1px solid #34424c;
+  font-size: 14px;
+}
+
+.site-info-links.is-compact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #bdcbd5;
+  overflow-wrap: anywhere;
+}
+
+.trust-page .trust-section,
+.trust-page .trust-hero,
+.site-info-column .site-info-links {
+  overflow-wrap: anywhere;
+}
+
+.trust-page .trust-links a {
+  min-height: 44px;
+}
+
+.trust-page .trust-hero time {
+  color: #9eabb4;
+}
+
+.seo-static-shell .trust-page {
+  padding: 0;
+}
+
+.seo-static-shell .site-info-links.is-compact a {
+  color: #bdcbd5;
+}
+
+.trust-preference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 6px;
+  background: #091117;
+  scroll-margin-top: 90px;
+}
+
+.trust-preference > span {
+  flex: 1 1 16rem;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dae3e9;
+}
+
+.trust-preference button {
+  min-height: 44px;
+  padding: 10px 14px;
+  color: #eef2f4;
+  background: #16252e;
+  border: 1px solid #57717d;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.trust-preference button:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 680px) {
+  .site-info-column .site-footer-column-toggle {
+    cursor: default;
+  }
+
+  .site-info-column .site-info-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+
+  .trust-page .trust-section {
+    display: block;
+  }
+
+  .trust-page .trust-section > span {
+    display: none;
+  }
+
+  .trust-preference button {
+    width: 100%;
+  }
+}

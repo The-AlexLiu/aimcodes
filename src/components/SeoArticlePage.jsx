@@ -87,7 +87,7 @@ export default function SeoArticlePage({
       {articleKey === 'statistics' && <CrosshairStatisticsPanel locale={locale} />}
       {articleKey === 'stretched' && <ProfileTrial mode="stretched" locale={locale} staticMap={staticMap}
         onCopy={onCopy} copiedId={copiedId} t={t} entryState={entryState} />}
-      {content.colorComparison && <CrosshairColorComparison locale={locale} comparison={content.colorComparison} staticMap={staticMap} StaticPreview={StaticPreview}
+      {content.colorComparison && <CrosshairColorComparison locale={locale} comparison={content.colorComparison} onCopy={onCopy} copiedId={copiedId} entryState={entryState} staticMap={staticMap} StaticPreview={StaticPreview}
         crosshair={crosshairs.find((item) => item.id === content.colorComparison.crosshairId)} />}
 
       <div className="seo-article-sections">

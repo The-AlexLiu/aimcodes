@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { articleCopy } from '../src/seo/articles.js'
 import { collectionCopy } from '../src/seo/collectionContent.js'
 import { routeMetadata } from '../src/seo/metadata.js'
+import { DISCOVERABLE_COLLECTION_KEYS, SEO_ARTICLE_KEYS, SEO_TOOL_KEYS } from '../src/seo/routes.js'
 import { freeSiteCopy } from '../src/i18n/freeSiteCopy.js'
 import { catalogCrosshairs, crosshairCollections } from '../src/data/catalogManifest.js'
 import { crosshairStatistics } from '../src/data/catalogStatistics.js'
@@ -37,10 +38,24 @@ for (const locale of locales) {
       const { settings } = parseCrosshairCode(catalogCrosshairs.find(item => item.id === pick.id).code)
       assert(settings.inner.enabled || settings.outer.enabled, `${pick.id} must be labeled as a line alternative`)
     }
+  })
+  test(`${locale}: practice scenarios have distinct drills, answers and relevant follow-up links`, () => {
+    const seen = new Set()
+    const best = collectionCopy(locale, 'best')
     for (const key of ['sheriff', 'visibility', 'guardian', 'outlaw', 'marshal', 'burst', 'spray', 'longRange']) {
       const item = collectionCopy(locale, key)
-      assert.notDeepEqual(item.body, collectionCopy(locale, 'best').body, `${key}: generic Best fallback returned`)
-      assert.notEqual(item.intro, item.body[0], `${key}: repeated intro`)
+      assert.notDeepEqual(item.body, best.body, `${key}: generic Best fallback returned`)
+      assert.notDeepEqual(item.relatedArticleKeys, best.relatedArticleKeys, `${key}: inherited the Best guides`)
+      for (const line of [item.intro, ...item.body, ...item.faq.flat()]) {
+        assert(!seen.has(line), `${key}: repeated text "${line}"`)
+        seen.add(line)
+      }
+      assert.equal(item.introCollectionKeys[0], key)
+      const topics = [...item.introCollectionKeys, ...item.relatedCollectionKeys]
+      assert.equal(new Set(topics).size, topics.length)
+      for (const topic of topics) assert(DISCOVERABLE_COLLECTION_KEYS.includes(topic), topic)
+      for (const guide of item.relatedArticleKeys) assert(SEO_ARTICLE_KEYS.includes(guide), guide)
+      for (const tool of item.relatedToolKeys) assert(SEO_TOOL_KEYS.includes(tool), tool)
     }
   })
   test(`${locale}: retired purchase page titles use the localized free-site dictionary`, () => {

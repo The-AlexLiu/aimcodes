@@ -1,4 +1,4 @@
-import { Component, Suspense, useState } from 'react'
+import { Component, Suspense, useCallback, useState } from 'react'
 import { createTranslator } from '../i18n/translations.js'
 
 // WebKit can reuse a failed module preload even after a page reload.
@@ -36,6 +36,18 @@ export function SectionUnavailable() {
   )
 }
 
+// The outer <main> belongs to App. Move only the original children, so a
+// delayed import or a retry notice never creates a second main landmark.
+function StaticContent({ nodes, loading }) {
+  const attach = useCallback((host) => {
+    if (host) host.append(...nodes)
+  }, [nodes])
+  return <>
+    {loading && <p className="route-loading__message" role="status">{createTranslator(document.documentElement.lang)('loading.route')}</p>}
+    <div className="seo-static-shell" ref={attach} />
+  </>
+}
+
 // Cached HTML can reference a retired bundle after a deploy. Keep the rest of
 // the page usable and let the player decide when it is safe to reload.
 export default class LazySection extends Component {
@@ -47,10 +59,12 @@ export default class LazySection extends Component {
 
   render() {
     const { error } = this.state
+    const { children, fallback, staticNodes } = this.props
+    const content = staticNodes && <StaticContent nodes={staticNodes} loading={!error} />
     if (error) {
       if (!/dynamically imported module|module script|importing a module|CSS preload|preload CSS|loading chunk/i.test(error.message)) throw error
-      return <SectionUnavailable />
+      return <><SectionUnavailable />{content}</>
     }
-    return <Suspense fallback={this.props.fallback}>{this.props.children}</Suspense>
+    return <Suspense fallback={content || fallback}>{children}</Suspense>
   }
 }

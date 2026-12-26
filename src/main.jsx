@@ -35,6 +35,8 @@ function upgradeEntry(root, entry, mount) {
     focusedQuestion: active.matches('.collection-reference details:not([data-entry-code]) > summary') ? active.textContent.trim() : null,
     codes: new Set(Array.from(root.querySelectorAll('details[data-entry-code][open]'), (item) => item.dataset.entryCode)),
     summaries: new Set(Array.from(root.querySelectorAll('.collection-reference details[open] > summary, .seo-article-faq details[open] > summary'), (item) => item.textContent.trim())),
+    profileContrastOpen: !!root.querySelector('.profile-contrast[open]'),
+    contrastOpen: !!root.querySelector('.contrast-method[open]'),
     changesOpen: !!root.querySelector('.footprint-changes[open]'),
     methodOpen: !!root.querySelector('.footprint-method[open]'),
     topicsOpen: !!root.querySelector('.seo-topic-links details[open]'),
@@ -113,6 +115,16 @@ if (!redirectLegacyLanguageUrl() && !redirectLegacyAppUrl()) {
       },
     )
   } else {
-    mount()
+    // Keep the generated content while React resolves the route chunk. The
+    // interactive footer already provides the static site information links.
+    const shell = root.querySelector('main.seo-static-shell')
+    if (shell) {
+      afterEntryPress(root, () => {
+        const staticNodes = Array.from(shell.children).filter(node => !node.matches('.site-info-links.is-compact'))
+        mount({ staticNodes })
+      })
+    } else {
+      mount()
+    }
   }
 }

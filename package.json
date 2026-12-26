@@ -19,7 +19,7 @@
     "validate:tools": "node scripts/validate-seo-tools.mjs",
     "validate:analytics": "node scripts/validate-analytics.mjs",
     "validate:sharing": "node scripts/validate-sharing.mjs",
-    "validate:adsense": "node scripts/validate-adsense-readiness.mjs && node --test scripts/test-preview-footprint.mjs",
+    "validate:adsense": "node scripts/validate-adsense-readiness.mjs && node --test scripts/test-preview-footprint.mjs scripts/test-map-contrast.mjs",
     "validate:images": "node scripts/validate-image-seo.mjs",
     "validate:performance": "node scripts/validate-performance-budget.mjs",
     "validate:paid": "node scripts/validate-paid-mvp.mjs",
